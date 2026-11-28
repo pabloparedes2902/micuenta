@@ -167,8 +167,23 @@ function iosAviso(){
   if (/android/i.test(ua)) setTimeout(() => { if (!evInst) { const c = $('#inst'); if (c) { c.style.display = 'block'; c.querySelector('button').outerHTML = '<p class="nota">Toca el menú <b>⋮</b> de Chrome y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p>'; } } }, 4000);
   if (ios) { const c = $('#ios'); if (c) c.style.display = 'block'; if (!LS.g('mc_flecha')) { const f = $('#flecha'); if (f) { f.style.display = 'block'; LS.s('mc_flecha', '1'); setTimeout(() => f.remove(), 12000); } } }
 }
+// 28-nov (Pablo) · RECORDAR_CELULAR_28NOV · como «Continuar con Google»: tras el primer código el celular queda reconocido 12 meses
+// (llave mc_disp, solo en este celular) y vuelve a entrar con un toque. El código solo se pide en un celular nuevo.
+async function _dispGuardar(t){ try { if (!LS.g('mc_disp')) { const d = await rpc('micuenta_disp_crear', { p_sesion: t }); if (d) LS.s('mc_disp', d); } } catch(_) {} }
+async function dispEntrar(btn){
+  if (btn) btn.disabled = true; const er = $('#er'); if (er) er.textContent = '';
+  try { const j = await rpc('micuenta_disp_entrar', { p_disp: LS.g('mc_disp') });
+    if (!j || !j.sesion) { LS.s('mc_disp', null); return entrar('Entra con tu correo una vez más en este celular.'); }
+    LS.s('mc_sesion', j.sesion); if (j.email) LS.s('mc_email', j.email); misPedidos();
+  } catch(_) { if (er) er.textContent = 'No pudimos conectarnos. Intenta otra vez.'; if (btn) btn.disabled = false; }
+}
+async function dispOlvidar(){ const d = LS.g('mc_disp'); LS.s('mc_disp', null); try { if (d) await rpc('micuenta_disp_olvidar', { p_disp: d }); } catch(_) {} entrar(); }
 function entrar(msg){
   $('#salir').style.display = 'none';
+  if (LS.g('mc_disp') && LS.g('mc_email')) {
+    app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Hola de nuevo</h2><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" onclick="dispEntrar(this)">Continuar como ' + esc(LS.g('mc_email')) + '</button><p></p><button class="lnk" onclick="dispOlvidar()">Usar otro correo</button></div>' + instalar;
+    return iosAviso();
+  }
   app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Entra con tu correo</h2><p class="nota">El mismo correo que diste al comprar. Te enviamos un código de 6 dígitos.</p><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="b1" onclick="pedir()">Enviarme el código</button></div>' + instalar;
   iosAviso();
 }
@@ -186,7 +201,7 @@ async function validar(){
   const cd = $('#cd').value.trim(), em = LS.g('mc_email'); if (cd.length !== 6) return; $('#b2').disabled = true;
   try { const t = await rpc('micuenta_codigo_validar', { p_email: em, p_codigo: cd });
     if (!t) { $('#er').textContent = 'Código incorrecto o vencido.'; $('#b2').disabled = false; return; }
-    LS.s('mc_sesion', t); misPedidos();
+    LS.s('mc_sesion', t); await _dispGuardar(t); misPedidos();
   } catch(e) { $('#er').textContent = 'No pudimos conectarnos. Intenta otra vez.'; $('#b2').disabled = false; }
 }
 // 26-nov (Pablo) · la cuenta en 4 módulos: Mis pedidos (en curso arriba + anteriores), Puntos y nivel, Cambios, Mi cuenta (datos y avisos)
@@ -268,7 +283,8 @@ async function historialCargar(llave, nros, soloHist){
 async function misPedidos(){
   const t = LS.g('mc_sesion'); if (!t) return entrar();
   try { const r = await rpc('micuenta_mis_pedidos', { p_sesion: t });
-    if (!r) { LS.s('mc_sesion', null); return entrar('Tu sesión venció. Entra otra vez.'); }
+    if (!r) { LS.s('mc_sesion', null); if (LS.g('mc_disp')) return dispEntrar(); return entrar('Tu sesión venció. Entra otra vez.'); }
+    _dispGuardar(t);   // RECORDAR_CELULAR_28NOV · las que ya estaban dentro también quedan recordadas
     const P = r.pedidos || [], n = P[0] && P[0].nombre;
     $('#salir').style.display = '';
     if (!P.length) { app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><p class="nota">Aún no vemos pedidos con este correo.</p></div>'; return; }
@@ -627,7 +643,7 @@ async function vitrinaCargar(P){
 }
 function salir(){ LS.s('mc_sesion', null); entrar(); }
 const tok = new URLSearchParams(location.search).get('p');   // VER (?ver=1) = Pablo o asesora mirando la cuenta desde el ERP
-if (tok) porEnlace(tok); else if (LS.g('mc_sesion')) misPedidos(); else if (enlaces().length) porEnlace(enlaces()[0]); else entrar();
+if (tok) porEnlace(tok); else if (LS.g('mc_sesion')) misPedidos(); else if (LS.g('mc_disp')) dispEntrar(); else if (enlaces().length) porEnlace(enlaces()[0]); else entrar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
