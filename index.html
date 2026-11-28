@@ -295,12 +295,12 @@ const NOVE = ['lanzamientos', 'descuentos', 'puntos'];
 let _llave = null;
 // 25-nov (Pablo) · «Mi cuenta»: nivel por compras de los últimos 12 meses, cumpleaños (20%) y puntos
 let _pf = null;
-// 26-nov (Pablo) · PUNTOS_SEPHORA · igual que Sephora: 1 punto por S/ 1, 500 puntos = S/ 10; Super VIP también 1 000 = S/ 20 y 2 500 = prenda hasta S/ 100
+// 26-nov (Pablo) · PUNTOS_SEPHORA · 500 puntos = S/ 10; 28-nov: 3 000 puntos = prenda hasta S/ 100 para todas (el nivel ya multiplica los puntos)
 const PTS_SOL = 50, pts = n => Number(n || 0).toLocaleString('es-PE'), ptsSol = n => 'S/ ' + (Number(n || 0) / PTS_SOL).toFixed(2);
 /* VENCE_AVISO_26NOV: desde 30 días antes, aviso naranja en la tarjeta (correos: 15, 7 y 1 día) */
 function _ptsDias(f){ const m = String(f||'').match(/(\d+)\/(\d+)\/(\d+)/); if (!m) return 999; const v = new Date(+m[3], +m[2]-1, +m[1]); const h = new Date(); h.setHours(0,0,0,0); return Math.round((v - h) / 864e5); }
 const _fLarga = t => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(t || '')); if (!m) return t; return Number(m[1]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'][Number(m[2]) - 1] + ' de ' + m[3]; };
-function perfilCaja(){ return '<div class="card" id="perfil" style="display:none"><h2>Mis puntos y nivel</h2><div id="pf"></div><details style="margin-top:12px"><summary class="nota" style="cursor:pointer"><b>Condiciones del programa de puntos</b></summary><ol class="nota cond"><li><b>Cómo ganas:</b> por cada S/ 10 que pagas en prendas, después de descuentos (el envío no suma): Clienta 10 puntos, VIP 15 y Super VIP 20. Suman las compras desde el 26/11/2026. Bono de bienvenida: 500 puntos, una sola vez, al activar tu cuenta con tu correo y aceptar novedades.</li><li><b>Cuándo se suman:</b> 7 días después de recibir tu pedido pagado completo. Antes aparecen «por acreditar».</li><li><b>Cuánto valen:</b> 500 puntos = S/ 10 de descuento. Super VIP además: 1 000 puntos = S/ 20 y 2 500 puntos = una prenda de hasta S/ 100.</li><li><b>Cómo canjeas:</b> pídeselo a tu asesora al hacer tu pedido. En prendas a precio de lista (no en ofertas, Yayitas ni envío), en pedidos desde S/ 10 y un canje por pedido. No se combinan con cupones, ofertas ni el descuento de cumpleaños.</li><li><b>Cambios y devoluciones:</b> un cambio de talla o color no resta puntos. Si devuelves una prenda, se restan sus puntos; si la pagaste en parte con puntos, se te devuelve lo que pagaste y los puntos usados no se devuelven.</li><li><b>Vencimiento:</b> vencen si pasan 12 meses sin que compres ni canjees; cada compra o canje los renueva. Te avisamos por correo 15 días, 7 días y 1 día antes.</li><li><b>Generales:</b> los puntos no son dinero: no se cambian por efectivo ni se transfieren. Una cuenta por clienta.</li></ol></details></div>'; }
+function perfilCaja(){ return '<div class="card" id="perfil" style="display:none"><h2>Mis puntos y nivel</h2><div id="pf"></div><details style="margin-top:12px"><summary class="nota" style="cursor:pointer"><b>Condiciones del programa de puntos</b></summary><ol class="nota cond"><li><b>Cómo ganas:</b> por cada S/ 10 que pagas en prendas, después de descuentos (el envío no suma): Clienta 10 puntos, VIP 15 y Super VIP 20. Suman las compras desde el 26/11/2026. Bono de bienvenida: 500 puntos, una sola vez, al activar tu cuenta con tu correo y aceptar novedades.</li><li><b>Cuándo se suman:</b> 7 días después de recibir tu pedido pagado completo. Antes aparecen «por acreditar».</li><li><b>Cuánto valen:</b> 500 puntos = S/ 10 de descuento. 3 000 puntos = una prenda de hasta S/ 100 (todos los niveles).</li><li><b>Cómo canjeas:</b> pídeselo a tu asesora al hacer tu pedido. En prendas a precio de lista (no en ofertas, Yayitas ni envío), en pedidos desde S/ 10 y un canje por pedido. No se combinan con cupones, ofertas ni el descuento de cumpleaños.</li><li><b>Cambios y devoluciones:</b> un cambio de talla o color no resta puntos. Si devuelves una prenda, se restan sus puntos; si la pagaste en parte con puntos, se te devuelve lo que pagaste y los puntos usados no se devuelven.</li><li><b>Vencimiento:</b> vencen si pasan 12 meses sin que compres ni canjees; cada compra o canje los renueva. Te avisamos por correo 15 días, 7 días y 1 día antes.</li><li><b>Generales:</b> los puntos no son dinero: no se cambian por efectivo ni se transfieren. Una cuenta por clienta.</li></ol></details></div>'; }
 const sol = n => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
 async function perfilCargar(llave){
   try { const r = await rpc('micuenta_perfil_leer', { p_llave: llave }); if (!r) return; _pf = r;
@@ -514,10 +514,11 @@ async function cbEnviar(b){
 function beneficios(){ velo('<h2>Beneficios Tulula</h2>' + tablaNiveles()); }
 function tablaNiveles(){   // 26-nov (Pablo) · comparativo por nivel en tabla; textos y montos salen del ERP (Configuración › Segmentos): una sola fuente
   const r = _pf || { vip: 600, svip: 1200, beneficios: {} }, B = r.beneficios || {};
-  const DEF = { 'NUEVA': 'Envío gratis desde S/ 100 en tu primer pedido; 1 punto por cada S/ 1',
-    'CLIENTA': 'Envío gratis desde S/ 200; 1 punto por cada S/ 1; 20% en un pedido en tu mes de cumpleaños; Visita al showroom',
-    'VIP': '1 punto por cada S/ 1; Nuevos ingresos antes que nadie; más todo lo de Clienta',
-    'SUPER VIP': '1 punto por cada S/ 1; 2 500 puntos = una prenda de hasta S/ 100; Asesora personal; Un regalo al año; más todo lo de VIP' };
+  // NIVELES_28NOV (Pablo 28-nov) · mismos textos que el ERP (Configuración › Segmentos); esto es solo el respaldo si la base no responde
+  const DEF = { 'NUEVA': 'Envío gratis desde S/ 100 en tu primer pedido; 500 puntos de bienvenida al activar tu cuenta',
+    'CLIENTA': 'Envío gratis desde S/ 200; 20% en un pedido en tu mes de cumpleaños; Semana Aniversario 10%; Visita al showroom',
+    'VIP': 'Envío gratis desde S/ 150; Semana Aniversario 15%; Lanzamientos y Black Friday 24 h antes; más todo lo de Clienta',
+    'SUPER VIP': 'Envío gratis desde S/ 100; Semana Aniversario 20%; Lanzamientos y Black Friday 48 h antes; Regala tu 20% de aniversario a una amiga; 2 días de puntos dobles al año (tú los eliges); Cita prioritaria en el almacén o por videollamada; más todo lo de VIP' };
   const lista = (k, n) => { if ((n || 0) > 4) return []; let out = [];
     String(B[k] || DEF[k] || '').split(/\s*;\s*/).filter(Boolean).forEach(x => { const m = /m[aá]s todo lo de\s+(.+)/i.exec(x);
       if (m) out = out.concat(lista(m[1].trim().replace(/\.$/, '').toUpperCase(), (n || 0) + 1)); else out.push(x); }); return out; };
@@ -527,14 +528,16 @@ function tablaNiveles(){   // 26-nov (Pablo) · comparativo por nivel en tabla; 
     ['Puntos por cada S/ 10', k => ({ 'NUEVA': '10', 'CLIENTA': '10', 'VIP': '15', 'SUPER VIP': '20' })[k]],   // 28-nov (Pablo) · Clienta ×1 · VIP ×1,5 · Super VIP ×2
     ['Envío gratis', k => { const x = lista(k).map(t => /env[ií]o gratis\s+(.+)/i.exec(t)).find(Boolean); return x ? x[1] : '—'; }],
     ['Cumpleaños', k => { const x = lista(k).map(t => /(\d+\s*%).*cumplea/i.exec(t)).find(Boolean); return x ? x[1].replace(/\s/g, '') + ' en un pedido' : '—'; }],
-    ['Visita al showroom', k => lista(k).some(t => /showroom/i.test(t)) ? '✓' : '—'],
-    ['Nuevos ingresos antes', k => lista(k).some(t => /nuevos ingresos/i.test(t)) ? '✓' : '—'],
-    ['Asesora personal', k => lista(k).some(t => /asesora/i.test(t)) ? '✓' : '—'],
-    ['Regalo al año', k => lista(k).some(t => /regalo/i.test(t)) ? '✓' : '—']];
+    ['Semana Aniversario (agosto)', k => { const x = lista(k).map(t => /aniversario\s+(\d+\s*%)/i.exec(t)).find(Boolean); return x ? x[1].replace(/\s/g, '') : '—'; }],
+    ['Lanzamientos y Black Friday', k => { const x = lista(k).map(t => /black friday\s+(\d+\s*h)/i.exec(t)).find(Boolean); return x ? x[1] + ' antes' : '—'; }],
+    ['Regala tu 20% a una amiga', k => lista(k).some(t => /amiga/i.test(t)) ? '✓' : '—'],
+    ['2 días de puntos dobles', k => lista(k).some(t => /puntos dobles/i.test(t)) ? '✓' : '—'],
+    ['Cita prioritaria', k => lista(k).some(t => /cita prioritaria/i.test(t)) ? '✓' : '—'],
+    ['Visita al showroom', k => lista(k).some(t => /showroom/i.test(t)) ? '✓' : '—']];
   const yo = /super/i.test(r.nivel || '') ? 'SUPER VIP' : /vip/i.test(r.nivel || '') ? 'VIP' : (Number(r.pedidos || 1) > 0 ? 'CLIENTA' : 'NUEVA');
   return ('<div style="overflow-x:auto"><table class="bt"><thead><tr><th></th>' + NIV.map(n => '<th' + (n[0] === yo ? ' class="yo"' : '') + '>' + n[1] + (n[0] === yo ? '<br>(tú)' : '') + '</th>').join('') + '</tr></thead><tbody>'
     + FIL.map(f => '<tr><td>' + f[0] + '</td>' + NIV.map(n => '<td' + (n[0] === yo ? ' class="yo"' : '') + '>' + esc(f[1](n[0]) || '—') + '</td>').join('') + '</tr>').join('')
-    + '</tbody></table></div><p class="nota" style="margin-top:8px">500 puntos = S/ 10 de descuento. Super VIP además: 1 000 puntos = S/ 20 y 2 500 puntos = una prenda de hasta S/ 100.</p>');
+    + '</tbody></table></div><p class="nota" style="margin-top:8px">500 puntos = S/ 10 de descuento · 3 000 puntos = una prenda de hasta S/ 100. Envío gratis solo en prendas a precio de lista (no con descuentos ni en Live).</p>');
 }
 function cumpleAbrir(){
   const M = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'], y = new Date().getFullYear();
