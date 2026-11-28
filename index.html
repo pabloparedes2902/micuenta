@@ -200,7 +200,7 @@ function armar(nombre, P, llave){
   const cur = P.filter(ACT), nros = cur.map(x => String(x.nro));
   app.innerHTML = '<h1>' + (nombre ? 'Hola, ' + esc(nombre) : 'Mi cuenta') + '</h1>'
     + '<nav class="tabs">' + TABS_MC.map((t, i) => '<button data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + ' onclick="tab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</nav>'
-    + '<section data-s="ped"><div class="card" id="push-q" style="display:none"><h2>🔔 ¿Te avisamos cuando llegue tu pedido?</h2><p class="nota">Te llega un aviso a este celular en cada paso, sin abrir el correo.</p><button class="btn" onclick="tab(\'cta\')">Activar avisos</button></div><div class="card" id="cor-q" style="display:none"><h2>🎁 Activa tu cuenta y gana 500 puntos canjeables</h2><p class="nota">Equivalen a S/ 10 de descuento en tu próxima compra. Escribe tu correo:</p><input id="cor-e" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" style="width:100%;margin:8px 0"><label class="sw"><span>Quiero recibir lanzamientos y descuentos exclusivos por correo (necesario para los 500 puntos). Me doy de baja cuando quiera.</span><input type="checkbox" id="cor-a"></label><button class="btn" style="margin-top:10px" onclick="correoAgregar(this)">Activar mi cuenta</button><p class="nota" id="cor-er"></p></div><div class="card" id="av-q" style="display:none"><h2>¿Quieres enterarte primero?</h2><p class="nota"><b>🎁 Acepta y gana 500 puntos = S/ 10 de descuento</b> en tu próxima compra. Lanzamientos y descuentos exclusivos para clientas, por correo. Puedes darte de baja cuando quieras.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="noveSi(this)">Sí, quiero</button><button class="btn sec" onclick="noveNo()">Ahora no</button></div></div>' + (cur.length ? '<div class="card"><h2 class="tgl abierto" onclick="this.classList.toggle(\'abierto\'); this.nextElementSibling.style.display = this.classList.contains(\'abierto\') ? \'\' : \'none\'">' + (cur.length > 1 ? 'Pedidos en curso (' + cur.length + ')' : 'Pedido en curso') + '</h2><div>' + cur.map(tarjeta).join('') + '</div></div>' : '') + '<div class="card" id="hist" style="display:none"><h2 id="hist-t">Pedidos anteriores</h2><div id="hist-l"></div></div>' + vitrinaCaja() + '</section>'
+    + '<section data-s="ped"><div class="card" id="push-q" style="display:none"><h2>🔔 ¿Te avisamos cómo va tu pedido?</h2><button class="btn" onclick="tab(\'cta\')">Elegir avisos</button></div><div class="card" id="cor-q" style="display:none"><h2>🎁 Activa tu cuenta y gana 500 puntos canjeables</h2><p class="nota">Equivalen a S/ 10 de descuento en tu próxima compra. Escribe tu correo:</p><input id="cor-e" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" style="width:100%;margin:8px 0"><label class="sw"><span>Quiero recibir lanzamientos y descuentos exclusivos por correo (necesario para los 500 puntos). Me doy de baja cuando quiera.</span><input type="checkbox" id="cor-a"></label><button class="btn" style="margin-top:10px" onclick="correoAgregar(this)">Activar mi cuenta</button><p class="nota" id="cor-er"></p></div><div class="card" id="av-q" style="display:none"><h2>¿Quieres enterarte primero?</h2><p class="nota"><b>🎁 Acepta y gana 500 puntos = S/ 10 de descuento</b> en tu próxima compra. Lanzamientos y descuentos exclusivos para clientas, por correo. Puedes darte de baja cuando quieras.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="noveSi(this)">Sí, quiero</button><button class="btn sec" onclick="noveNo()">Ahora no</button></div></div>' + (cur.length ? '<div class="card"><h2 class="tgl abierto" onclick="this.classList.toggle(\'abierto\'); this.nextElementSibling.style.display = this.classList.contains(\'abierto\') ? \'\' : \'none\'">' + (cur.length > 1 ? 'Pedidos en curso (' + cur.length + ')' : 'Pedido en curso') + '</h2><div>' + cur.map(tarjeta).join('') + '</div></div>' : '') + '<div class="card" id="hist" style="display:none"><h2 id="hist-t">Pedidos anteriores</h2><div id="hist-l"></div></div>' + vitrinaCaja() + '</section>'
     
     + '<section data-s="cam" style="display:none"><div class="card"><h2>Cambios</h2><ol class="nota" style="margin:6px 0 10px 18px;padding:0;line-height:1.8"><li>Elige la prenda de tu pedido que quieres cambiar.</li><li>Elige por cuál: otra talla, otro color u otra prenda en stock.</li><li>Te confirmamos y coordinamos el recojo y el envío.</li></ol><p class="nota">Tienes hasta ' + D_CAMBIO + ' días calendario desde que recibes tu pedido. Tu primer cambio va con envío gratis.</p><div id="cam-m"></div><div id="cam-l"><p class="nota">Cargando tus pedidos…</p></div><a class="btn wa" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola 😊 Quiero hacer un cambio de mi pedido' + (P[0] ? ' #' + P[0].nro : '') + '.') + '">Gestionarlo con una asesora</a></div></section>'
     + '<section data-s="cta" style="display:none">' + perfilCaja() + '<div class="card" id="cumple-box" style="display:none"></div>' + datosCaja() + pushCaja() + avisosCaja() + instalar + '</section>';
@@ -371,48 +371,47 @@ async function calEnviar(b){
 if (new URLSearchParams(location.search).get('pushprueba') === '1') LS.s('mc_push_prueba', '1');
 const _iOS = /iPhone|iPad|iPod/.test(navigator.userAgent), _standalone = !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
 let _pk = null, _psub = null;
-function pushCaja(){ return '<div class="card" id="push-c" style="display:none"><h2>🔔 Avisos en este celular</h2><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div></div>'; }
+function pushCaja(){ return '<div class="card" id="push-c" style="display:none"><h2>🔔 Avisos sobre el estado de tu pedido</h2><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div></div>'; }
 function _b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
-const _pModos = (m) => '<div class="rad"><label><input type="radio" name="push-m" value="cada_paso"' + (m !== 'solo_llegada' ? ' checked' : '') + ' onchange="pushModo(this.value)"><span>En cada paso (preparando, en camino, en la agencia, entregado)</span></label><label><input type="radio" name="push-m" value="solo_llegada"' + (m === 'solo_llegada' ? ' checked' : '') + ' onchange="pushModo(this.value)"><span>Solo cuando llegue a la agencia o me lo entreguen</span></label></div>';
+// AVISOS_3OPC_28NOV (Pablo) · tres opciones y ninguna marcada hasta que ella elija; elegir ya activa (o apaga) los avisos, sin otro botón
+const _pOpc = [['cada_paso', 'En cada etapa del proceso'], ['solo_llegada', 'Solo cuando llegue a la agencia o me lo entreguen'], ['no', 'No notificarme']];
+const _pModos = (m) => '<div class="rad">' + _pOpc.map(o => '<label><input type="radio" name="push-m" value="' + o[0] + '"' + (m === o[0] ? ' checked' : '') + ' onchange="pushElegir(this)"><span>' + o[1] + '</span></label>').join('') + '</div>';
 async function pushCargar(){
   if (VER || !_llave) return;
   try {
     // 28-nov · la base decide si se muestra (encendido para todas, o modo prueba solo para las clientas de prueba): la app instalada en iPhone no guarda lo del navegador
     _pk = await rpc('micuenta_push_estado', { p_llave: _llave });
     if (!_pk || !_pk.mostrar) return;
-    const c = $('#push-c'), n = $('#push-n'), b = $('#push-b'); c.style.display = 'block';
-    if (_iOS && !_standalone) { n.innerHTML = 'En iPhone, primero instala la app: toca <b>Compartir</b> (⬆ abajo en Safari, arriba a la derecha en Chrome), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo. Ahí aparece «Activar avisos».'; return; }
+    const c = $('#push-c'), n = $('#push-n'), b = $('#push-b'); c.style.display = 'block'; n.textContent = ''; b.innerHTML = '';
+    if (_iOS && !_standalone) { n.innerHTML = 'En iPhone, primero instala la app: toca <b>Compartir</b> (⬆ abajo en Safari, arriba a la derecha en Chrome), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo.'; return; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { n.textContent = 'Este navegador no permite avisos. Abre la app desde Chrome o instálala.'; return; }
-    if (Notification.permission === 'denied') { n.textContent = 'Bloqueaste los avisos de Tulula. Actívalos en los ajustes del navegador (candado junto a la dirección › Notificaciones).'; return; }
-    n.textContent = 'Revisando este celular…';
+    if (Notification.permission === 'denied') { n.textContent = 'Bloqueaste los avisos de Tulula. Actívalos en los ajustes del celular (Notificaciones › Tulula).'; return; }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));   // 28-nov · en iPhone «ready» a veces no responde
     _psub = await reg.pushManager.getSubscription();
     const v = _psub ? await rpc('micuenta_push_ver', { p_llave: _llave, p_endpoint: _psub.endpoint }) : null;
-    if (v) { n.textContent = '✅ Activados. ¿Cuándo te avisamos de tu pedido?'; b.innerHTML = _pModos(v.modo) + '<button class="lnk" style="margin-top:6px" onclick="pushQuitar(this)">Desactivar en este celular</button>'; }
-    else { n.textContent = 'Recibe un aviso en este celular cuando tu pedido avance. ¿Cuándo te avisamos?'; b.innerHTML = _pModos('cada_paso') + '<button class="btn" onclick="pushActivar(this)">Activar avisos</button>'; const q = $('#push-q'); if (q) q.style.display = 'block'; }
-  } catch(er) { _pushLog('cargar', er); const n = $('#push-n'), b = $('#push-b'); if (n && b && !b.innerHTML) { n.textContent = 'Recibe un aviso en este celular cuando tu pedido avance.'; b.innerHTML = '<button class="btn" onclick="pushActivar(this)">Activar avisos</button>'; } }
+    const m = v ? v.modo : (LS.g('mc_push_no') === '1' ? 'no' : '');
+    b.innerHTML = _pModos(m);
+    const q = $('#push-q'); if (q) q.style.display = m ? 'none' : 'block';
+  } catch(er) { _pushLog('cargar', er); const b = $('#push-b'); if (b && !b.innerHTML) b.innerHTML = _pModos(''); }
 }
 function _pushLog(paso, er){ try { rpc('micuenta_push_error', { p_llave: _llave, p_paso: paso, p_msg: String(er && (er.name ? er.name + ': ' + er.message : er) || ''), p_ua: navigator.userAgent + (_standalone ? ' [instalada]' : '') }).catch(() => {}); } catch(_) {} }   // 28-nov · si falla, la base guarda por qué
-async function pushActivar(btn){
-  const e = $('#push-e'); e.textContent = ''; btn.disabled = true;
+async function pushElegir(r){
+  const e = $('#push-e'), m = r.value; e.textContent = '';
+  const rads = document.querySelectorAll('input[name="push-m"]'); rads.forEach(x => x.disabled = true);
+  const listo = (ok) => { rads.forEach(x => x.disabled = false); if (ok) { e.style.color = ''; const q = $('#push-q'); if (q) q.style.display = 'none'; } };
   try {
+    if (m === 'no') {
+      if (_psub) { await rpc('micuenta_push_quitar', { p_llave: _llave, p_endpoint: _psub.endpoint }); await _psub.unsubscribe(); _psub = null; }
+      LS.s('mc_push_no', '1'); return listo(true);
+    }
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { _pushLog('permiso', perm); e.textContent = 'Para recibir avisos, toca «Permitir» cuando el celular lo pregunte.'; btn.disabled = false; return; }
+    if (perm !== 'granted') { _pushLog('permiso', perm); r.checked = false; e.textContent = 'Para recibir avisos, toca «Permitir» cuando el celular lo pregunte.'; return listo(false); }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));
     _psub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64u(_pk.publica) });
-    const m = (document.querySelector('input[name="push-m"]:checked') || {}).value || 'cada_paso';
-    const r = await rpc('micuenta_push_guardar', { p_llave: _llave, p_sub: _psub.toJSON(), p_modo: m, p_prueba: LS.g('mc_push_prueba') === '1' });
-    if (r !== 'ok') { e.textContent = 'No pudimos activarlos. Intenta otra vez.'; btn.disabled = false; _pushLog('guardar', r); return; }
-    const q = $('#push-q'); if (q) q.style.display = 'none'; pushCargar();
-  } catch(er) { e.textContent = 'No pudimos activarlos en este celular.'; btn.disabled = false; _pushLog('activar', er); }
-}
-async function pushModo(m){
-  if (!_psub) return; const e = $('#push-e'); e.textContent = '';
-  try { const r = await rpc('micuenta_push_guardar', { p_llave: _llave, p_sub: _psub.toJSON(), p_modo: m, p_prueba: LS.g('mc_push_prueba') === '1' }); if (r !== 'ok') e.textContent = 'No se guardó. Intenta otra vez.'; } catch(_) { e.textContent = 'No se guardó. Intenta otra vez.'; }
-}
-async function pushQuitar(btn){
-  btn.disabled = true;
-  try { if (_psub) { await rpc('micuenta_push_quitar', { p_llave: _llave, p_endpoint: _psub.endpoint }); await _psub.unsubscribe(); } _psub = null; pushCargar(); } catch(_) { btn.disabled = false; }
+    const x = await rpc('micuenta_push_guardar', { p_llave: _llave, p_sub: _psub.toJSON(), p_modo: m, p_prueba: LS.g('mc_push_prueba') === '1' });
+    if (x !== 'ok') { _pushLog('guardar', x); r.checked = false; e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
+    LS.s('mc_push_no', '0'); listo(true);
+  } catch(er) { _pushLog('activar', er); r.checked = false; e.textContent = 'No se guardó. Intenta otra vez.'; listo(false); }
 }
 // 28-nov (Pablo) · PERFIL_28NOV · «Para tus próximos pedidos»: nombre, celular, tallas, cómo prefiere recibir y hasta 5 direcciones.
 // Si nunca guardó nada, se propone lo de su último pedido. Referentes: Sephora (perfil con nivel arriba), Zara (direcciones guardadas).
