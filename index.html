@@ -23,6 +23,7 @@ main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:20px;font-weight:600;color:var(--az);margin:4px 0 12px}h2{font-size:16px;font-weight:600;margin:0 0 4px;color:var(--az)}
 .nota{color:var(--pl);font-size:13px;margin:4px 0}
 /* ENCUESTA_27NOV */.estr{display:flex;justify-content:center;gap:4px;margin:10px 0}.estr button{font-size:36px;line-height:1;background:none;border:0;color:var(--gr);cursor:pointer;padding:2px}.estr button.on{color:#FFCC00}.mot label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--gr);font-size:14px;cursor:pointer}.mot input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--az)}textarea{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0;resize:vertical}.rad label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:14px;cursor:pointer}.rad input{width:20px;height:20px;margin:0;accent-color:var(--ve)}
+.opc{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;font:inherit;font-size:14px;color:inherit;background:none;border:0;text-align:left;cursor:pointer}.opc i{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid var(--gr);box-sizing:border-box}.opc.on i{border:6px solid var(--ve)}.opc:disabled{opacity:.6}
 /* MISPEDIDOS_28NOV */.ped{padding:12px 0;border-top:1px solid var(--gr)}.ped:first-of-type{border-top:0;padding-top:4px}.phd{display:flex;justify-content:space-between;align-items:center;gap:10px}.phd b{font-size:15px}.phd span{display:block;color:var(--pl);font-size:13px;margin-top:2px}.vdet{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;white-space:nowrap;flex:none}.mon{margin-top:8px}.mon div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.mon div.tt{font-weight:600;border-top:1px solid var(--gr);margin-top:4px;padding-top:6px}
 input{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--az);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
@@ -391,7 +392,7 @@ function pushCaja(){ return '<div class="card" id="push-c" style="display:none">
 function _b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 // AVISOS_3OPC_28NOV (Pablo) · tres opciones y ninguna marcada hasta que ella elija; elegir ya activa (o apaga) los avisos, sin otro botón
 const _pOpc = [['cada_paso', 'En cada etapa del proceso'], ['solo_llegada', 'Solo cuando llegue a la agencia o me lo entreguen'], ['no', 'No notificarme']];
-const _pModos = (m) => '<div class="rad">' + _pOpc.map(o => '<label><input type="radio" name="push-m" value="' + o[0] + '"' + (m === o[0] ? ' checked' : '') + ' onchange="pushElegir(this)"><span>' + o[1] + '</span></label>').join('') + '</div>';
+const _pModos = (m) => '<div>' + _pOpc.map(o => '<button type="button" class="opc' + (m === o[0] ? ' on' : '') + '" data-v="' + o[0] + '" onclick="pushElegir(this)"><i></i><span>' + o[1] + '</span></button>').join('') + '</div>';   // 29-nov · botones de verdad: en iPhone el permiso solo sale con un toque directo (con radio salía «denied» sin preguntar)
 async function pushCargar(){
   if (VER || !_llave) return;
   try {
@@ -412,22 +413,27 @@ async function pushCargar(){
 }
 function _pushLog(paso, er){ try { rpc('micuenta_push_error', { p_llave: _llave, p_paso: paso, p_msg: String(er && (er.name ? er.name + ': ' + er.message : er) || ''), p_ua: navigator.userAgent + (_standalone ? ' [instalada]' : '') }).catch(() => {}); } catch(_) {} }   // 28-nov · si falla, la base guarda por qué
 async function pushElegir(r){
-  const e = $('#push-e'), m = r.value; e.textContent = '';
-  const rads = document.querySelectorAll('input[name="push-m"]'); rads.forEach(x => x.disabled = true);
-  const listo = (ok) => { rads.forEach(x => x.disabled = false); if (ok) { e.style.color = ''; const q = $('#push-q'); if (q) q.style.display = 'none'; } };
+  const m = r.dataset.v;
+  // PERMISO_IPHONE_29NOV · pedir el permiso PRIMERO y sin esperas: iOS solo muestra «Permitir» si la llamada sale directo del toque
+  const permP = (m !== 'no' && 'Notification' in window && Notification.permission !== 'granted') ? Notification.requestPermission() : null;
+  const e = $('#push-e'); e.textContent = '';
+  const bts = document.querySelectorAll('#push-b .opc'), marcar = (v) => bts.forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  const antes = ([...bts].find(x => x.classList.contains('on')) || {}).dataset; const prev = antes ? antes.v : '';
+  bts.forEach(x => x.disabled = true); marcar(m);
+  const listo = (ok) => { bts.forEach(x => x.disabled = false); if (!ok) marcar(prev); else { const q = $('#push-q'); if (q) q.style.display = 'none'; } };
   try {
     if (m === 'no') {
       if (_psub) { await rpc('micuenta_push_quitar', { p_llave: _llave, p_endpoint: _psub.endpoint }); await _psub.unsubscribe(); _psub = null; }
       LS.s('mc_push_no', '1'); return listo(true);
     }
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { _pushLog('permiso', perm); r.checked = false; e.textContent = 'Para recibir avisos, toca «Permitir» cuando el celular lo pregunte.'; return listo(false); }
+    const perm = permP ? await permP : Notification.permission;
+    if (perm !== 'granted') { _pushLog('permiso', perm); e.textContent = perm === 'denied' ? 'Los avisos están bloqueados en este celular. Actívalos en Ajustes › Notificaciones › Tulula y vuelve a elegir.' : 'Para recibir avisos, toca «Permitir» cuando el celular lo pregunte.'; return listo(false); }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));
     _psub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64u(_pk.publica) });
     const x = await rpc('micuenta_push_guardar', { p_llave: _llave, p_sub: _psub.toJSON(), p_modo: m, p_prueba: LS.g('mc_push_prueba') === '1' });
-    if (x !== 'ok') { _pushLog('guardar', x); r.checked = false; e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
+    if (x !== 'ok') { _pushLog('guardar', x); e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
     LS.s('mc_push_no', '0'); listo(true);
-  } catch(er) { _pushLog('activar', er); r.checked = false; e.textContent = 'No se guardó. Intenta otra vez.'; listo(false); }
+  } catch(er) { _pushLog('activar', er); e.textContent = 'No se guardó. Intenta otra vez.'; listo(false); }
 }
 // 28-nov (Pablo) · PERFIL_28NOV · «Para tus próximos pedidos»: nombre, celular, tallas, cómo prefiere recibir y hasta 5 direcciones.
 // Si nunca guardó nada, se propone lo de su último pedido. Referentes: Sephora (perfil con nivel arriba), Zara (direcciones guardadas).
