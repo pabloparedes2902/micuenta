@@ -23,7 +23,7 @@ main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:20px;font-weight:600;color:var(--az);margin:4px 0 12px}h2{font-size:16px;font-weight:600;margin:0 0 4px;color:var(--az)}
 .nota{color:var(--pl);font-size:13px;margin:4px 0}
 /* ENCUESTA_27NOV */.estr{display:flex;justify-content:center;gap:4px;margin:10px 0}.estr button{font-size:36px;line-height:1;background:none;border:0;color:var(--gr);cursor:pointer;padding:2px}.estr button.on{color:#FFCC00}.mot label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--gr);font-size:14px;cursor:pointer}.mot input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--az)}textarea{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0;resize:vertical}.rad label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:14px;cursor:pointer}.rad input{width:20px;height:20px;margin:0;accent-color:var(--ve)}
-.opc{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;font:inherit;font-size:14px;color:inherit;background:none;border:0;text-align:left;cursor:pointer}.opc i{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid var(--gr);box-sizing:border-box}.opc.on i{border:6px solid var(--ve)}.opc:disabled{opacity:.6}
+h3.sub{font-size:14px;font-weight:600;margin:4px 0 2px}.opc{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;font:inherit;font-size:14px;color:inherit;background:none;border:0;text-align:left;cursor:pointer}.opc i{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid var(--gr);box-sizing:border-box}.opc.on i{border:6px solid var(--ve)}.opc:disabled{opacity:.6}
 /* MISPEDIDOS_28NOV */.ped{padding:12px 0;border-top:1px solid var(--gr)}.ped:first-of-type{border-top:0;padding-top:4px}.phd{display:flex;justify-content:space-between;align-items:center;gap:10px}.phd b{font-size:15px}.phd span{display:block;color:var(--pl);font-size:13px;margin-top:2px}.vdet{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;white-space:nowrap;flex:none}.mon{margin-top:8px}.mon div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.mon div.tt{font-weight:600;border-top:1px solid var(--gr);margin-top:4px;padding-top:6px}
 input{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--az);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
@@ -307,7 +307,7 @@ function guardarEnlace(t){ const L = [t].concat(enlaces().filter(x => x !== t)).
 // 25-nov · Fase 1 «Mis avisos»: la clienta elige qué recibe; cada cambio queda con fecha y hora en la base
 // 26-nov (Pablo) · solo 2 opciones. «Estado de mis pedidos» es del servicio; «Lanzamientos y descuentos» es UNA sola aceptación
 // que guarda lanzamientos + descuentos + puntos. Nunca premarcada ni obligatoria para entrar (Código del Consumidor art. 58.1 e y Ley 29733: consentimiento libre y expreso).
-const AVISOS = [['pedido', 'Estado de mis pedidos'], ['novedades', 'Lanzamientos y descuentos exclusivos']];
+const AVISOS = [['novedades', 'Avisarme de nuevos lanzamientos y rebajas']];   // 29-nov · el pedido se elige arriba (3 opciones)
 const NOVE = ['lanzamientos', 'descuentos', 'puntos'];
 let _llave = null;
 // 25-nov (Pablo) · «Mi cuenta»: nivel por compras de los últimos 12 meses, cumpleaños (20%) y puntos
@@ -388,10 +388,11 @@ async function calEnviar(b){
 if (new URLSearchParams(location.search).get('pushprueba') === '1') LS.s('mc_push_prueba', '1');
 const _iOS = /iPhone|iPad|iPod/.test(navigator.userAgent), _standalone = !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
 let _pk = null, _psub = null;
-function pushCaja(){ return '<div class="card" id="push-c" style="display:none"><h2>🔔 Avisos sobre el estado de tu pedido</h2><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div></div>'; }
+function pushCaja(){ return ''; }   // NOTIF_UNICA_29NOV · va dentro de «Gestionar notificaciones» (avisosCaja)
 function _b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 // AVISOS_3OPC_28NOV (Pablo) · tres opciones y ninguna marcada hasta que ella elija; elegir ya activa (o apaga) los avisos, sin otro botón
-const _pOpc = [['cada_paso', 'En cada etapa del proceso'], ['solo_llegada', 'Solo cuando llegue a la agencia o me lo entreguen'], ['no', 'No notificarme']];
+const _pOpc = [['cada_paso', 'Avisarme en cada etapa del proceso'], ['solo_llegada', 'Avisarme solo cuando llegue a la agencia o me lo entreguen'], ['no', 'No avisarme']];
+let _pMod = '', _pUsa = false;   // _pMod: lo que eligió (base); _pUsa: este celular puede recibir avisos
 const _pModos = (m) => '<div>' + _pOpc.map(o => '<button type="button" class="opc' + (m === o[0] ? ' on' : '') + '" data-v="' + o[0] + '" onclick="pushElegir(this)"><i></i><span>' + o[1] + '</span></button>').join('') + '</div>';   // 29-nov · botones de verdad: en iPhone el permiso solo sale con un toque directo (con radio salía «denied» sin preguntar)
 async function pushCargar(){
   if (VER || !_llave) return;
@@ -399,15 +400,16 @@ async function pushCargar(){
     // 28-nov · la base decide si se muestra (encendido para todas, o modo prueba solo para las clientas de prueba): la app instalada en iPhone no guarda lo del navegador
     _pk = await rpc('micuenta_push_estado', { p_llave: _llave });
     if (!_pk || !_pk.mostrar) return;
-    const c = $('#push-c'), n = $('#push-n'), b = $('#push-b'); c.style.display = 'block'; n.textContent = ''; b.innerHTML = '';
-    if (_iOS && !_standalone) { n.innerHTML = 'En iPhone, primero instala la app: toca <b>Compartir</b> (⬆ abajo en Safari, arriba a la derecha en Chrome), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo.'; return; }
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { n.textContent = 'Este navegador no permite avisos. Abre la app desde Chrome o instálala.'; return; }
+    const n = $('#push-n'), b = $('#push-b'); n.textContent = '';
+    if (_iOS && !_standalone) { n.innerHTML = 'Para recibir los avisos en tu iPhone, instala la app: toca <b>Compartir</b> (⬆ abajo en Safari), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo.'; return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    _pUsa = true;
     if (Notification.permission === 'denied') { n.innerHTML = _AVISO_AJUSTES; return; }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));   // 28-nov · en iPhone «ready» a veces no responde
     _psub = await reg.pushManager.getSubscription();
     const v = _psub ? await rpc('micuenta_push_ver', { p_llave: _llave, p_endpoint: _psub.endpoint }) : null;
-    const m = v ? v.modo : (LS.g('mc_push_no') === '1' ? 'no' : '');
-    b.innerHTML = _pModos(m);
+    const m = v ? v.modo : (_pMod === 'no' || LS.g('mc_push_no') === '1' ? 'no' : '');
+    b.dataset.push = '1'; b.innerHTML = _pModos(m);
     const q = $('#push-q'); if (q) q.style.display = m ? 'none' : 'block';
   } catch(er) { _pushLog('cargar', er); const b = $('#push-b'); if (b && !b.innerHTML) b.innerHTML = _pModos(''); }
 }
@@ -418,13 +420,19 @@ async function pushElegir(r){
   const m = r.dataset.v;
   // PERMISO_IPHONE_29NOV · pedir el permiso PRIMERO y sin esperas: iOS solo muestra «Permitir» si la llamada sale directo del toque
   const _permAntes = ('Notification' in window) ? Notification.permission : 'sin';
-  const permP = (m !== 'no' && 'Notification' in window && Notification.permission !== 'granted') ? Notification.requestPermission() : null;
+  const permP = (_pUsa && m !== 'no' && 'Notification' in window && Notification.permission !== 'granted') ? Notification.requestPermission() : null;
   const e = $('#push-e'); e.textContent = '';
   const bts = document.querySelectorAll('#push-b .opc'), marcar = (v) => bts.forEach(x => x.classList.toggle('on', x.dataset.v === v));
   const antes = ([...bts].find(x => x.classList.contains('on')) || {}).dataset; const prev = antes ? antes.v : '';
   bts.forEach(x => x.disabled = true); marcar(m);
   const listo = (ok) => { bts.forEach(x => x.disabled = false); if (!ok) marcar(prev); else { const q = $('#push-q'); if (q) q.style.display = 'none'; } };
   try {
+    // NOTIF_UNICA_29NOV · la elección vale para el pedido en todo canal (correo y celular): una sola fuente en la base
+    const g1 = await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: 'pedido', p_activo: m !== 'no' });
+    const g2 = await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: 'solo_llegada', p_activo: m === 'solo_llegada' });
+    if (g1 !== 'ok' || g2 !== 'ok') { e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
+    _pMod = m;
+    if (!_pUsa) return listo(true);
     if (m === 'no') {
       if (_psub) { await rpc('micuenta_push_quitar', { p_llave: _llave, p_endpoint: _psub.endpoint }); await _psub.unsubscribe(); _psub = null; }
       LS.s('mc_push_no', '1'); return listo(true);
@@ -583,12 +591,13 @@ async function cumpleGuardar(){
     $('#cd-e').textContent = r === 'fecha' ? 'Revisa la fecha.' : 'No pudimos guardarlo. Intenta otra vez.'; $('#cd-b').disabled = false;
   } catch(_) { $('#cd-e').textContent = 'No pudimos conectarnos.'; $('#cd-b').disabled = false; }
 }
-function avisosCaja(){ return '<div class="card" id="avisos" style="display:none"><h2 id="av-t">Mis avisos</h2><p class="nota" id="av-n"></p><div id="av-l"></div></div>'; }
+// 29-nov (Pablo) · NOTIF_UNICA_29NOV · como Sephora: UNA tarjeta «Gestionar notificaciones» con dos secciones (antes el pedido salía dos veces)
+function avisosCaja(){ return '<div class="card" id="avisos" style="display:none"><h2>🔔 Gestionar notificaciones</h2><h3 class="sub">Notificaciones del pedido</h3><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div><h3 class="sub" style="margin-top:14px">Lanzamientos y rebajas</h3><div id="av-l"></div></div>'; }
 async function avisosCargar(llave){
   _llave = llave;
   try { const r = await rpc('micuenta_pref_leer', { p_llave: llave }); if (r && r.sin_correo) { const c = $('#cor-q'); if (c) { c.style.display = 'block'; vibrar(); } return; } if (!r) return;
-    $('#av-t').textContent = r.elegido ? 'Mis avisos' : '¿Qué quieres que te avisemos?';
-    $('#av-n').textContent = '';
+    _pMod = r.prefs.pedido === false ? 'no' : r.prefs.solo_llegada ? 'solo_llegada' : (r.elegido ? 'cada_paso' : '');
+    const pb = $('#push-b'); if (pb && !pb.dataset.push) pb.innerHTML = _pModos(_pMod);
     r.prefs.novedades = NOVE.every(k => r.prefs[k]);
     $('#av-l').innerHTML = AVISOS.map(([k, t]) => '<label class="sw"><span>' + esc(t) + '</span><input type="checkbox" data-k="' + k + '"' + (r.prefs[k] ? ' checked' : '') + ' onchange="avisoCambiar(this)"></label>').join('');
     $('#avisos').style.display = 'block';
@@ -619,7 +628,7 @@ async function avisoCambiar(el){
   el.disabled = true;
   try { const T = el.dataset.k === 'novedades' ? NOVE : [el.dataset.k]; let ok = true;
     for (const t of T) { const r = await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: t, p_activo: el.checked }); if (r !== 'ok') ok = false; }
-    if (!ok) el.checked = !el.checked; $('#av-t').textContent = 'Mis avisos'; }
+    if (!ok) el.checked = !el.checked; }
   catch(_) { el.checked = !el.checked; }
   el.disabled = false;
 }
