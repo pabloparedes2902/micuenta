@@ -402,7 +402,7 @@ async function pushCargar(){
     const c = $('#push-c'), n = $('#push-n'), b = $('#push-b'); c.style.display = 'block'; n.textContent = ''; b.innerHTML = '';
     if (_iOS && !_standalone) { n.innerHTML = 'En iPhone, primero instala la app: toca <b>Compartir</b> (⬆ abajo en Safari, arriba a la derecha en Chrome), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo.'; return; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { n.textContent = 'Este navegador no permite avisos. Abre la app desde Chrome o instálala.'; return; }
-    if (Notification.permission === 'denied') { n.textContent = 'Bloqueaste los avisos de Tulula. Actívalos en los ajustes del celular (Notificaciones › Tulula).'; return; }
+    if (Notification.permission === 'denied') { n.innerHTML = _AVISO_AJUSTES; return; }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));   // 28-nov · en iPhone «ready» a veces no responde
     _psub = await reg.pushManager.getSubscription();
     const v = _psub ? await rpc('micuenta_push_ver', { p_llave: _llave, p_endpoint: _psub.endpoint }) : null;
@@ -412,9 +412,12 @@ async function pushCargar(){
   } catch(er) { _pushLog('cargar', er); const b = $('#push-b'); if (b && !b.innerHTML) b.innerHTML = _pModos(''); }
 }
 function _pushLog(paso, er){ try { rpc('micuenta_push_error', { p_llave: _llave, p_paso: paso, p_msg: String(er && (er.name ? er.name + ': ' + er.message : er) || ''), p_ua: navigator.userAgent + (_standalone ? ' [instalada]' : '') }).catch(() => {}); } catch(_) {} }   // 28-nov · si falla, la base guarda por qué
+// 29-nov · si el iPhone ya guardó «No permitir», nunca vuelve a preguntar (y dice «default» aunque esté bloqueado): hay que activarlo en Ajustes
+const _AVISO_AJUSTES = 'Tu iPhone tiene los avisos de Tulula apagados. Ábrelos así: <b>Ajustes › Notificaciones › Tulula › Permitir notificaciones</b>, vuelve aquí y elige otra vez. Si Tulula no aparece en Ajustes, borra el ícono de Tulula de tu inicio y agrégalo de nuevo desde Safari (Compartir › Agregar a inicio).';
 async function pushElegir(r){
   const m = r.dataset.v;
   // PERMISO_IPHONE_29NOV · pedir el permiso PRIMERO y sin esperas: iOS solo muestra «Permitir» si la llamada sale directo del toque
+  const _permAntes = ('Notification' in window) ? Notification.permission : 'sin';
   const permP = (m !== 'no' && 'Notification' in window && Notification.permission !== 'granted') ? Notification.requestPermission() : null;
   const e = $('#push-e'); e.textContent = '';
   const bts = document.querySelectorAll('#push-b .opc'), marcar = (v) => bts.forEach(x => x.classList.toggle('on', x.dataset.v === v));
@@ -427,9 +430,10 @@ async function pushElegir(r){
       LS.s('mc_push_no', '1'); return listo(true);
     }
     const perm = permP ? await permP : Notification.permission;
-    if (perm !== 'granted') { _pushLog('permiso', perm); e.textContent = perm === 'denied' ? 'Los avisos están bloqueados en este celular. Actívalos en Ajustes › Notificaciones › Tulula y vuelve a elegir.' : 'Para recibir avisos, toca «Permitir» cuando el celular lo pregunte.'; return listo(false); }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));
-    _psub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64u(_pk.publica) });
+    // PERMISO_IPHONE2_29NOV · el iPhone a veces contesta «denied» aunque deja suscribirse (falla conocida de WebKit): se intenta igual
+    try { _psub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64u(_pk.publica) }); }
+    catch(er2) { _pushLog('permiso', perm + ' · v29b · antes=' + _permAntes + ' · ' + (er2 && er2.name || er2)); e.innerHTML = _AVISO_AJUSTES; return listo(false); }
     const x = await rpc('micuenta_push_guardar', { p_llave: _llave, p_sub: _psub.toJSON(), p_modo: m, p_prueba: LS.g('mc_push_prueba') === '1' });
     if (x !== 'ok') { _pushLog('guardar', x); e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
     LS.s('mc_push_no', '0'); listo(true);
