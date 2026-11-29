@@ -24,7 +24,9 @@ h1{font-size:20px;font-weight:600;color:var(--az);margin:4px 0 12px}h2{font-size
 .nota{color:var(--pl);font-size:13px;margin:4px 0}
 /* ENCUESTA_27NOV */.estr{display:flex;justify-content:center;gap:4px;margin:10px 0}.estr button{font-size:36px;line-height:1;background:none;border:0;color:var(--gr);cursor:pointer;padding:2px}.estr button.on{color:#FFCC00}.mot label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--gr);font-size:14px;cursor:pointer}.mot input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--az)}textarea{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0;resize:vertical}.rad label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:14px;cursor:pointer}.rad input{width:20px;height:20px;margin:0;accent-color:var(--ve)}
 h3.sub{font-size:14px;font-weight:600;margin:4px 0 2px}.opc{display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;font:inherit;font-size:14px;color:inherit;background:none;border:0;text-align:left;cursor:pointer}.opc i{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid var(--gr);box-sizing:border-box}.opc.on i{border:6px solid var(--ve)}.opc:disabled{opacity:.6}
-/* MISPEDIDOS_28NOV */.ped{padding:12px 0;border-top:1px solid var(--gr)}.ped:first-of-type{border-top:0;padding-top:4px}.phd{display:flex;justify-content:space-between;align-items:center;gap:10px}.phd b{font-size:15px}.phd span{display:block;color:var(--pl);font-size:13px;margin-top:2px}.vdet{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;white-space:nowrap;flex:none}.mon{margin-top:8px}.mon div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.mon div.tt{font-weight:600;border-top:1px solid var(--gr);margin-top:4px;padding-top:6px}
+/* MISPEDIDOS_28NOV */.ped{padding:12px 0;border-top:1px solid var(--gr)}.ped:first-of-type{border-top:0;padding-top:4px}.phd{display:flex;justify-content:space-between;align-items:center;gap:10px}.phd b{font-size:15px}.phd span{display:block;color:var(--pl);font-size:13px;margin-top:2px}
+.phd span.llega{color:var(--ve);font-weight:600}.phd span.llega:empty{display:none}
+.nivb{height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin:6px 0 2px;overflow:hidden}.nivb i{display:block;height:100%;background:var(--ve);border-radius:3px}.vdet{border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;white-space:nowrap;flex:none}.mon{margin-top:8px}.mon div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.mon div.tt{font-weight:600;border-top:1px solid var(--gr);margin-top:4px;padding-top:6px}
 input{width:100%;padding:12px 14px;border:1px solid var(--gr);border-radius:12px;font:inherit;font-size:16px;margin:8px 0}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--az);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .btn.sec{background:#fff;color:var(--az);border:1px solid var(--az)}.btn:disabled{opacity:.5}
@@ -129,7 +131,7 @@ function tarjeta(p){
   // el detalle (prendas, envío y total pagado) se abre con el botón, como en Temu
   if (!p) return '';
   const ag = p.agencia, g = p.guia, n = esc(p.nro);
-  let h = '<div class="ped"><div class="phd"><div><b>Pedido #' + n + '</b><span class="pm" data-n="' + n + '"></span></div><button class="chip vdet" onclick="verDet(this)">Ver detalle</button></div>'
+  let h = '<div class="ped"><div class="phd"><div><b>Pedido #' + n + '</b><span class="pm" data-n="' + n + '"></span><span class="llega" data-n="' + n + '"></span></div><button class="chip vdet" onclick="verDet(this)">Ver detalle</button></div>'
     + pasos(p) + '<div class="hdet">' + (p.prendas ? '<ul class="prendas">' + String(p.prendas).split(/\s*·\s*/).filter(Boolean).map(x => '<li>– ' + esc(x) + '</li>').join('') + '</ul>' : '') + '<div class="mon" data-n="' + n + '"></div>';
   // 26-nov (Pablo) · Shalom: la guía es «orden-código» (con eso se rastrea). La CLAVE DE RECOJO es otra y solo se ve con el pago completo.
   if (g && g.guia) h += '<p class="nota">Guía ' + esc(CUR[g.courier] || g.courier) + ': <b>' + esc(g.guia + (g.codigo ? '-' + g.codigo : '')) + '</b></p>'
@@ -139,6 +141,13 @@ function tarjeta(p){
   if (ag) h += '<div class="ag"><b>Agencia ' + esc(CUR[ag.courier] || ag.courier) + ' · ' + esc(ag.zona || '') + '</b><br>' + esc(ag.direccion || '') + (ag.horario ? '<br><span class="nota">' + esc(ag.horario) + (ag.domingo ? ' · Domingo ' + esc(ag.domingo) : '') + '</span>' : '') + (ag.lat && ag.lng ? '<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + ag.lat + ',' + ag.lng + '">Ver en el mapa</a>' : '') + '</div>';
   return h + '</div></div>';
 }
+// 29-nov (Pablo) · LLEGA_29NOV · «Llega el jueves 3» como Amazon/Temu. La fecha la calcula la base con lo que de verdad tardan
+// Shalom (+2 días), Olva (+4) y el motorizado de Lima (mismo día) en 8 de cada 10 pedidos. Sin fecha de envío no se promete nada.
+const DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function llegaTxt(f){ const h = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), d = new Date(f + 'T12:00:00'), dif = Math.round((d - new Date(h + 'T12:00:00')) / 864e5);
+  return dif <= 0 ? 'Llega hoy' : dif === 1 ? 'Llega mañana' : 'Llega el ' + DIA[d.getDay()] + ' ' + d.getDate(); }
+async function llegaCargar(llave){ try { const r = await rpc('micuenta_llega', { p_llave: llave }); if (!r) return;
+  Object.keys(r).forEach(n => document.querySelectorAll('.llega[data-n="' + n + '"]').forEach(x => x.textContent = '🚚 ' + llegaTxt(r[n]))); } catch(_) {} }
 function verDet(b){ const d = b.closest('.ped').querySelector('.hdet'); d.classList.toggle('ver'); b.textContent = d.classList.contains('ver') ? 'Ocultar detalle' : 'Ver detalle'; }
 function montos(x){ return '<div><span>Prendas</span><span>' + sol(x.prendas_monto) + '</span></div>' + (Number(x.descuento) > 0 ? '<div><span>Descuento</span><span>− ' + sol(x.descuento) + '</span></div>' : '') + '<div><span>Envío</span><span>' + (Number(x.envio) > 0 ? sol(x.envio) : 'Gratis') + '</span></div><div class="tt"><span>Total pagado</span><span>' + sol(x.pagado) + '</span></div>' + (Number(x.debe) > 0.5 ? '<div><span><b>Te falta pagar</b></span><span><b>' + sol(x.debe) + '</b></span></div>' : ''); }
 // 25-nov (Pablo) · instalar con los menos pasos posibles. Android/Chrome: 1 botón. iPhone: Apple no permite botón directo,
@@ -185,7 +194,7 @@ function entrar(msg){
     app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Hola de nuevo</h2><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" onclick="dispEntrar(this)">Continuar como ' + esc(LS.g('mc_email')) + '</button><p></p><button class="lnk" onclick="dispOlvidar()">Usar otro correo</button></div>' + instalar;
     return iosAviso();
   }
-  app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Entra con tu correo</h2><p class="nota">El mismo correo que diste al comprar. Te enviamos un código de 6 dígitos.</p><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="b1" onclick="pedir()">Enviarme el código</button></div>' + instalar;
+  app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Entra con tu correo</h2><p class="nota">El correo de tu compra. Te enviamos un código.</p><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="b1" onclick="pedir()">Enviarme el código</button></div>' + instalar;
   iosAviso();
 }
 async function pedir(){
@@ -195,7 +204,7 @@ async function pedir(){
     if (r === 'espera') { $('#er').textContent = 'Pediste muchos códigos. Intenta en una hora.'; $('#b1').disabled = false; return; }
     if (r === 'sin_correo_configurado') { $('#er').textContent = 'Todavía no enviamos códigos. Usa el enlace que te mandó tu asesora.'; $('#b1').disabled = false; return; }
     LS.s('mc_email', em);
-    app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Revisa tu correo</h2><p class="nota">Si <b>' + esc(em) + '</b> tiene pedidos en Tulula, te llegó un código. Mira también en Spam o Promociones.</p><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><div class="err" id="er"></div><button class="btn" id="b2" onclick="validar()">Entrar</button><p></p><button class="btn sec" onclick="entrar()">Usar otro correo</button></div>';
+    app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Revisa tu correo</h2><p class="nota">Enviamos un código a <b>' + esc(em) + '</b>. Revisa también Spam.</p><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><div class="err" id="er"></div><button class="btn" id="b2" onclick="validar()">Entrar</button><p></p><button class="btn sec" onclick="entrar()">Usar otro correo</button></div>';
   } catch(e) { $('#er').textContent = 'No pudimos conectarnos. Intenta otra vez.'; $('#b1').disabled = false; }
 }
 async function validar(){
@@ -216,7 +225,7 @@ function armar(nombre, P, llave){
   const cur = P.filter(ACT), nros = cur.map(x => String(x.nro));
   app.innerHTML = '<h1>' + (nombre ? 'Hola, ' + esc(nombre) : 'Mi cuenta') + '</h1>'
     + '<nav class="tabs">' + TABS_MC.map((t, i) => '<button data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + ' onclick="tab(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</nav>'
-    + '<section data-s="ped"><div class="card" id="push-q" style="display:none"><h2>🔔 ¿Te avisamos cuando llegue tu pedido?</h2><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-v="solo_llegada" onclick="pushElegir(this)">Sí, avísame</button><button class="btn sec" onclick="tab(\'cta\')">Elegir otra opción</button></div></div><div class="card" id="cor-q" style="display:none"><h2>🎁 Activa tu cuenta y gana S/ 10 en puntos</h2><input id="cor-e" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" style="width:100%;margin:8px 0"><label class="sw"><span>Quiero recibir lanzamientos y rebajas por correo (necesario para los puntos). Me doy de baja cuando quiera.</span><input type="checkbox" id="cor-a"></label><button class="btn" style="margin-top:10px" onclick="correoAgregar(this)">Activar mi cuenta</button><p class="nota" id="cor-er"></p></div><div class="card" id="av-q" style="display:none"><h2>🎁 Gana S/ 10 en puntos</h2><p class="nota">Acepta recibir lanzamientos y rebajas por correo. Te das de baja cuando quieras.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="noveSi(this)">Sí, quiero</button><button class="btn sec" onclick="noveNo()">Ahora no</button></div></div>' + (cur.length ? '<div class="card"><h2 class="tgl abierto" onclick="this.classList.toggle(\'abierto\'); this.nextElementSibling.style.display = this.classList.contains(\'abierto\') ? \'\' : \'none\'">' + (cur.length > 1 ? 'Pedidos en curso (' + cur.length + ')' : 'Pedido en curso') + '</h2><div>' + cur.map(tarjeta).join('') + '</div></div>' : '') + '<div class="card" id="hist" style="display:none"><h2 id="hist-t">Pedidos anteriores</h2><div id="hist-l"></div></div>' + vitrinaCaja() + '</section>'
+    + '<section data-s="ped"><div class="card" id="push-q" style="display:none"><h2>🔔 ¿Te avisamos cuando llegue tu pedido?</h2><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-v="solo_llegada" onclick="pushElegir(this)">Sí, avísame</button><button class="btn sec" onclick="tab(\'cta\')">Elegir otra opción</button></div></div><div class="card" id="cor-q" style="display:none"><h2>🎁 Activa tu cuenta y gana 500 puntos</h2><input id="cor-e" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" style="width:100%;margin:8px 0"><label class="sw"><span>Quiero recibir lanzamientos y rebajas por correo (necesario para los puntos). Me doy de baja cuando quiera.</span><input type="checkbox" id="cor-a"></label><button class="btn" style="margin-top:10px" onclick="correoAgregar(this)">Activar mi cuenta</button><p class="nota" id="cor-er"></p></div><div class="card" id="av-q" style="display:none"><h2>🎁 Gana 500 puntos</h2><p class="nota">Acepta recibir lanzamientos y rebajas por correo. Te das de baja cuando quieras.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="noveSi(this)">Sí, quiero</button><button class="btn sec" onclick="noveNo()">Ahora no</button></div></div>' + (cur.length ? '<div class="card"><h2 class="tgl abierto" onclick="this.classList.toggle(\'abierto\'); this.nextElementSibling.style.display = this.classList.contains(\'abierto\') ? \'\' : \'none\'">' + (cur.length > 1 ? 'Pedidos en curso (' + cur.length + ')' : 'Pedido en curso') + '</h2><div>' + cur.map(tarjeta).join('') + '</div></div>' : '') + '<div class="card" id="hist" style="display:none"><h2 id="hist-t">Pedidos anteriores</h2><div id="hist-l"></div></div>' + vitrinaCaja() + esperaCaja() + '</section>'
     
     + '<section data-s="cam" style="display:none"><div class="card"><h2>Cambios</h2><ol class="nota" style="margin:6px 0 10px 18px;padding:0;line-height:1.8"><li>Elige la prenda de tu pedido que quieres cambiar.</li><li>Elige por cuál: otra talla, otro color u otra prenda en stock.</li><li>Te confirmamos y coordinamos el recojo y el envío.</li></ol><p class="nota">Tienes hasta ' + D_CAMBIO + ' días calendario desde que recibes tu pedido. Tu primer cambio va con envío gratis.</p><div id="cam-m"></div><div id="cam-l"><p class="nota">Cargando tus pedidos…</p></div><a class="btn wa" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola 😊 Quiero hacer un cambio de mi pedido' + (P[0] ? ' #' + P[0].nro : '') + '.') + '">Gestionarlo con una asesora</a></div></section>'
     + '<section data-s="cta" style="display:none">' + perfilCaja() + '<div class="card" id="cumple-box" style="display:none"></div>' + datosCaja() + pushCaja() + avisosCaja() + instalar + '</section>';
@@ -224,7 +233,7 @@ function armar(nombre, P, llave){
   if (evInst && !VER) $('#inst').style.display = 'block'; avisosCargar(llave); pushCargar(); datosCargar();   // PUSH_28NOV · PERFIL_28NOV
   { const q = new URLSearchParams(location.search); if (!VER && q.get('calif')) setTimeout(() => calAbrir(q.get('calif'), q.get('n')), 500); }   // ENCUESTA_27NOV
   if (!VER) rpc('micuenta_visto', { p_llave: llave, p_instalada: !!(matchMedia('(display-mode: standalone)').matches || navigator.standalone) }).catch(() => {});   // 26-nov noche · el ERP sabe si la tiene instalada
-  perfilCargar(llave); vitrinaCargar(P); historialCargar(llave, nros, !cur.length);   // 28-nov · ARREGLO: esta línea había quedado DENTRO del comentario de arriba (puntos, vitrina, fecha y montos no cargaban)
+  perfilCargar(llave); vitrinaCargar(P); historialCargar(llave, nros, !cur.length); llegaCargar(llave); esMias();   // 28-nov · ARREGLO: esta línea había quedado DENTRO del comentario de arriba (puntos, vitrina, fecha y montos no cargaban)
 }
 // 26-nov noche (Pablo) · el bono vibra al abrir y cada 30 s para que se vea
 let _vib = null;
@@ -235,9 +244,9 @@ const D_CAMBIO = 15;
 const _diaLima = t => Date.parse(new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Lima' }));
 const _diasDesde = t => t ? Math.round((_diaLima(Date.now()) - _diaLima(t)) / 864e5) : null;
 function cambiosPintar(H){
-  _HT = H || []; cambiosMios(); const box = $('#cam-l'); if (!box) return;
+  _HT = H || []; cambiosMios(); recompraPintar(); const box = $('#cam-l'); if (!box) return;
   const L = (H || []).filter(x => /ENTREGADO/i.test(String(x.estado || ''))).slice(0, 6);
-  if (!L.length) { box.innerHTML = '<p class="nota">Aún no tienes pedidos entregados. Cuando recibas tu pedido, aquí podrás solicitar tu cambio.</p>'; return; }
+  if (!L.length) { box.innerHTML = '<p class="nota">Podrás pedir un cambio cuando recibas tu pedido.</p>'; return; }
   box.innerHTML = L.map(x => { const d = _diasDesde(x.entregado), ok = d != null && d <= D_CAMBIO, q = D_CAMBIO - (d || 0), n = String(x.nro).replace(/\W/g, '');
     return '<div class="hrow" onclick="this.nextElementSibling.classList.toggle(\'ver\')"><div><b>Pedido #' + esc(x.nro) + '</b><br><span>' + (x.entregado ? 'Lo recibiste el ' + esc(fdia(x.entregado)) : 'Entregado') + '</span></div><span class="chip' + (ok ? ' ok' : '') + '">' + (ok ? (q === 0 ? 'Último día' : 'Quedan ' + q + (q === 1 ? ' día' : ' días')) : 'Sin cambio') + '</span></div>'
       + '<div class="hdet">' + (ok ? '<button class="btn" onclick="cambioAbrir(\'' + n + '\')">Solicitar cambio</button>' : '<p class="nota">Tienes hasta ' + D_CAMBIO + ' días calendario desde que recibes tu pedido para solicitar un cambio. ' + (d != null ? 'Han pasado ' + d + ' días, por eso' : 'Por eso') + ' este pedido ya no aplica para cambio.</p>') + '</div>'; }).join('');
@@ -307,7 +316,7 @@ function guardarEnlace(t){ const L = [t].concat(enlaces().filter(x => x !== t)).
 // 25-nov · Fase 1 «Mis avisos»: la clienta elige qué recibe; cada cambio queda con fecha y hora en la base
 // 26-nov (Pablo) · solo 2 opciones. «Estado de mis pedidos» es del servicio; «Lanzamientos y descuentos» es UNA sola aceptación
 // que guarda lanzamientos + descuentos + puntos. Nunca premarcada ni obligatoria para entrar (Código del Consumidor art. 58.1 e y Ley 29733: consentimiento libre y expreso).
-const AVISOS = [['novedades', 'Avisarme de nuevos lanzamientos y rebajas']];   // 29-nov · el pedido se elige arriba (3 opciones)
+const AVISOS = [['novedades', 'Lanzamientos y rebajas']];   // 29-nov (Pablo) · el interruptor a la altura del título   // 29-nov · el pedido se elige arriba (3 opciones)
 const NOVE = ['lanzamientos', 'descuentos', 'puntos'];
 let _llave = null;
 // 25-nov (Pablo) · «Mi cuenta»: nivel por compras de los últimos 12 meses, cumpleaños (20%) y puntos
@@ -317,23 +326,25 @@ const PTS_SOL = 30, pts = n => Number(n || 0).toLocaleString('es-PE'), ptsSol = 
 /* VENCE_AVISO_26NOV: desde 30 días antes, aviso naranja en la tarjeta (correos: 15, 7 y 1 día) */
 function _ptsDias(f){ const m = String(f||'').match(/(\d+)\/(\d+)\/(\d+)/); if (!m) return 999; const v = new Date(+m[3], +m[2]-1, +m[1]); const h = new Date(); h.setHours(0,0,0,0); return Math.round((v - h) / 864e5); }
 const _fLarga = t => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(t || '')); if (!m) return t; return Number(m[1]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'][Number(m[2]) - 1] + ' de ' + m[3]; };
-function perfilCaja(){ return '<div class="card" id="perfil" style="display:none"><h2>Mis puntos y nivel</h2><div id="pf"></div><details style="margin-top:12px"><summary class="nota" style="cursor:pointer"><b>Condiciones del programa de puntos</b></summary><ol class="nota cond"><li><b>Ganas:</b> por cada S/ 10 en prendas, Clienta 10 puntos, VIP 15 y Super VIP 20. Al activar tu cuenta: 300 puntos de regalo.</li><li><b>Valen:</b> 300 puntos = S/ 10 · 3 000 puntos = S/ 100 o una prenda de hasta S/ 100.</li><li><b>Se suman:</b> 7 días después de recibir tu pedido pagado.</li><li><b>Canjeas:</b> con tu asesora, en prendas a precio de lista. Uno por pedido; no se suma a otros descuentos.</li><li><b>Devoluciones:</b> si devuelves una prenda, se restan sus puntos.</li><li><b>Vencen:</b> a los 12 meses sin compras ni canjes. Te avisamos antes.</li><li>Los puntos no se cambian por dinero.</li></ol></details></div>'; }
+function perfilCaja(){ return '<div class="card" id="perfil" style="display:none"><h2>Mis puntos y nivel</h2><div id="pf"></div><details style="margin-top:12px"><summary style="cursor:pointer;font-size:15px;font-weight:700;margin-top:4px">Condiciones del programa de puntos</summary><ol class="nota cond"><li><b>Ganas:</b> por cada S/ 10 en prendas, Cliente 10 puntos, VIP 15 y Super VIP 20. Al activar tu cuenta: 500 puntos de regalo, para usar desde tu siguiente compra.</li><li><b>Valen:</b> 300 puntos = S/ 10 · 3 000 puntos = S/ 100 o una prenda de hasta S/ 100.</li><li><b>Se suman:</b> 7 días después de recibir tu pedido pagado.</li><li><b>Canjeas:</b> con tu asesora, en prendas a precio de lista. Uno por pedido; no se suma a otros descuentos.</li><li><b>Devoluciones:</b> si devuelves una prenda, se restan sus puntos.</li><li><b>Vencen:</b> a los 12 meses sin compras ni canjes. Te avisamos antes.</li><li>Los puntos no se cambian por dinero.</li></ol></details></div>'; }
 const sol = n => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
 async function perfilCargar(llave){
   try { const r = await rpc('micuenta_perfil_leer', { p_llave: llave }); if (!r) return; _pf = r;
     const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
     let h = '';   // 28-nov (Pablo) · el nivel va a la derecha del título; sin el botón de beneficios
-    { const t = document.querySelector('#perfil h2'); if (t) t.innerHTML = 'Mis puntos y nivel <span class="chip' + (r.nivel === 'Clienta Tulula' ? '' : ' vip') + '" style="float:right">' + esc(r.nivel) + '</span>'; }
+    { const t = document.querySelector('#perfil h2'); if (t) t.innerHTML = 'Mis puntos y nivel <span class="chip' + (r.nivel === 'Clienta Tulula' ? '' : ' vip') + '" style="float:right">' + esc(String(r.nivel || '').replace('Clienta', 'Cliente')) + '</span>'; }
     if (r.siguiente) h += '<p class="nota">' + (Number(r.pendiente) > 0
       ? 'Cuando completes tu pago de ' + sol(r.pendiente) + (Number(r.falta_despues) > 0 ? ', te faltarán ' + sol(r.falta_despues) + ' en compras para ser ' + esc(r.siguiente) + '.' : ', ¡pasas a ' + esc(r.siguiente) + '!')
-      : 'Te faltan ' + sol(r.falta) + ' en compras para ser ' + esc(r.siguiente) + '.') + '</p>';
+      : 'Te faltan ' + sol(r.falta) + ' para ser ' + esc(r.siguiente) + '.') + '</p>';
+    if (r.siguiente) { const u = Number(/super/i.test(r.siguiente) ? r.svip : r.vip) || 0, pc = u > 0 ? Math.max(3, Math.min(100, (u - Number(r.falta || 0)) / u * 100)) : 0;   // NIVEL_BARRA_29NOV (Sephora)
+      if (pc) h += '<div class="nivb"><i style="width:' + pc.toFixed(0) + '%"></i></div>'; }
     let hc = '<h2>Mis datos</h2>';
     if (r.cumple) { const f = r.cumple.split('-'); hc += '<div class="sw"><span>🎂 Tu cumpleaños</span><b>' + Number(f[2]) + ' de ' + MES[Number(f[1]) - 1] + '</b></div>'; }
-    else hc += '<div class="sw" style="display:block"><b>¿Quieres que te regalemos 20% de descuento en tu mes de cumpleaños?</b><button class="btn" style="margin-top:10px" onclick="cumpleAbrir()">Sí, quiero mi regalo</button></div>';
+    else hc += '<div class="sw" style="display:block"><b>🎂 20% de regalo en tu mes de cumpleaños</b><button class="btn" style="margin-top:10px;background:var(--na);border-color:var(--na);color:#fff" onclick="cumpleAbrir()">Sí, quiero mi regalo</button></div>';
     if (r.correo) hc += '<div class="sw"><span>Correo</span><b>' + esc(r.correo) + '</b></div>';
     const cb = $('#cumple-box'); if (cb) { cb.innerHTML = hc; cb.style.display = 'block'; }
     h += '<div class="sw" style="display:block"><div style="display:flex;justify-content:space-between"><span>⭐ Mis puntos</span><b>' + pts(r.puntos) + '</b></div>'
-      + (Number(r.puntos_en_curso) > 0 ? '<p class="nota">Al completar tu pedido ganarás <b>' + pts(r.puntos_en_curso) + ' puntos</b>.</p>' : '') + (Number(r.puntos_por_acreditar) > 0 ? '<p class="nota">⏳ <b>' + pts(r.puntos_por_acreditar) + ' puntos</b> por acreditar: se suman 7 días después de recibir tu pedido.</p>' : '') + (r.puntos_vence ? (_ptsDias(r.puntos_vence) <= 30 && Number(r.puntos) > 0 ? '<p class="nota" style="color:#E8833A;font-weight:600">⏰ Tus puntos vencen ' + (_ptsDias(r.puntos_vence) <= 1 ? 'mañana' : 'en ' + _ptsDias(r.puntos_vence) + ' días') + ' (' + esc(r.puntos_vence) + '). Con cualquier compra duran 12 meses más.</p>' : '<p class="nota">Tus puntos vencen el ' + esc(_fLarga(r.puntos_vence)) + ' o se renuevan 12 meses si compras antes.</p>') : '') + '</div>';
+      + (Number(r.puntos_por_acreditar) > 0 ? '<p class="nota">⏳ <b>' + pts(r.puntos_por_acreditar) + ' puntos</b> por acreditar: se suman 7 días después de recibir tu pedido.</p>' : '') + (r.puntos_vence ? (_ptsDias(r.puntos_vence) <= 30 && Number(r.puntos) > 0 ? '<p class="nota" style="color:#E8833A;font-weight:600">⏰ Tus puntos vencen ' + (_ptsDias(r.puntos_vence) <= 1 ? 'mañana' : 'en ' + _ptsDias(r.puntos_vence) + ' días') + ' (' + esc(r.puntos_vence) + ').</p>' : '<p class="nota">Vencen el ' + esc(_fLarga(r.puntos_vence)) + '.</p>') : '') + '</div>';
     h += '<h2 id="niv" style="margin-top:16px;scroll-margin-top:120px">Niveles y beneficios</h2>' + tablaNiveles();   // 26-nov noche (Pablo) · comparativo a la vista
     $('#pf').innerHTML = h; $('#perfil').style.display = 'block';
   } catch(_) {}
@@ -357,7 +368,7 @@ function calPintar(){
   const box = $('#cal'); if (!box) return; const n = _cal.n, mal = n > 0 && n <= 3, L = mal ? CAL_MAL : CAL_BIEN;
   box.innerHTML = '<h2>¿Qué tal tu pedido #' + esc(_cal.nro) + '?</h2>' + (_cal.ya ? '<p class="nota">Ya nos diste tu opinión (' + _cal.ya.n + ' ★). Puedes cambiarla.</p>' : '')
     + '<div class="estr">' + [1, 2, 3, 4, 5].map(i => '<button type="button" aria-label="' + i + ' estrellas" class="' + (i <= n ? 'on' : '') + '" onclick="_cal.n=' + i + ';calPintar()">★</button>').join('') + '</div>'
-    + (n ? '<p class="nota">' + (mal ? 'Sentimos que no haya sido lo que esperabas. ¿Qué pasó? Elige una o más:' : '¿Qué es lo que más te gustó? (opcional)') + '</p><div class="mot">'
+    + (n ? '<p class="nota">' + (mal ? '¿Qué pasó? Elige una o más:' : '¿Qué es lo que más te gustó? (opcional)') + '</p><div class="mot">'
       + L.map(t => '<label><input type="checkbox" value="' + esc(t) + '" onchange="calOtros()"><span>' + esc(t) + '</span></label>').join('') + '</div>'
       + '<p class="nota" style="margin-top:12px">¿Dónde conociste Tulula?</p><div class="mot con">'
       + CAL_CONOCIO.map(t => '<label><input type="radio" name="cal-con" value="' + esc(t) + '"' + (_cal.con === t ? ' checked' : '') + ' onchange="_cal.con=this.value"><span>' + esc(t) + '</span></label>').join('') + '</div>'
@@ -369,11 +380,11 @@ function calOtros(){ const o = document.querySelector('#cal .mot input[value="Ot
 async function calEnviar(b){
   const m = Array.from(document.querySelectorAll('#cal .mot:not(.con) input:checked')).map(x => x.value), c = String($('#cal-c').value || '').trim(), er = $('#cal-e'), n = _cal.n; er.textContent = '';
   if (n <= 3 && !m.length && !c) { er.textContent = 'Elige al menos un motivo o cuéntanos qué pasó.'; return; }
-  if (m.includes('Otros') && c.length < 5) { er.textContent = 'Elegiste «Otros»: explícanos en pocas palabras qué pasó.'; $('#cal-c').focus(); return; }
+  if (m.includes('Otros') && c.length < 5) { er.textContent = 'Cuéntanos qué pasó.'; $('#cal-c').focus(); return; }
   b.disabled = true;
   try { const r = await rpc('micuenta_calificar', { p_llave: _llave, p_nro: _cal.nro, p_n: n, p_motivos: m, p_comentario: c });
     if (r === 'falta_motivo') { er.textContent = 'Elige al menos un motivo o cuéntanos qué pasó.'; b.disabled = false; return; }
-    if (r === 'falta_detalle') { er.textContent = 'Elegiste «Otros»: explícanos en pocas palabras qué pasó.'; b.disabled = false; return; }
+    if (r === 'falta_detalle') { er.textContent = 'Cuéntanos qué pasó.'; b.disabled = false; return; }
     if (r !== 'ok') { er.textContent = 'No pudimos guardar tu opinión. Intenta otra vez.'; b.disabled = false; return; }
     if (_cal.con) { try { await rpc('micuenta_conocio', { p_llave: _llave, p_nro: _cal.nro, p_opcion: _cal.con }); } catch (_) {} }   // CONOCIO_28NOV
     history.replaceState(null, '', location.pathname + '?p=' + encodeURIComponent(tok || ''));
@@ -391,7 +402,7 @@ let _pk = null, _psub = null;
 function pushCaja(){ return ''; }   // NOTIF_UNICA_29NOV · va dentro de «Gestionar notificaciones» (avisosCaja)
 function _b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 // AVISOS_3OPC_28NOV (Pablo) · tres opciones y ninguna marcada hasta que ella elija; elegir ya activa (o apaga) los avisos, sin otro botón
-const _pOpc = [['cada_paso', 'Avisarme en cada etapa del proceso'], ['solo_llegada', 'Avisarme solo cuando llegue a la agencia o me lo entreguen'], ['no', 'No avisarme']];
+const _pOpc = [['cada_paso', 'Avisarme en cada etapa del proceso'], ['solo_llegada', 'Avisarme solo cuando llegue'], ['no', 'No avisarme']];
 let _pMod = '', _pUsa = false;   // _pMod: lo que eligió (base); _pUsa: este celular puede recibir avisos
 const _pModos = (m) => '<div>' + _pOpc.map(o => '<button type="button" class="opc' + (m === o[0] ? ' on' : '') + '" data-v="' + o[0] + '" onclick="pushElegir(this)"><i></i><span>' + o[1] + '</span></button>').join('') + '</div>';   // 29-nov · botones de verdad: en iPhone el permiso solo sale con un toque directo (con radio salía «denied» sin preguntar)
 async function pushCargar(){
@@ -401,21 +412,21 @@ async function pushCargar(){
     _pk = await rpc('micuenta_push_estado', { p_llave: _llave });
     if (!_pk || !_pk.mostrar) return;
     const n = $('#push-n'), b = $('#push-b'); n.textContent = '';
-    if (_iOS && !_standalone) { n.innerHTML = 'Para recibir los avisos en tu iPhone, instala la app: toca <b>Compartir</b> (⬆ abajo en Safari), elige <b>Agregar a inicio</b> y ábrela desde el ícono nuevo.'; return; }
+    if (_iOS && !_standalone) { n.innerHTML = 'Para avisos en tu iPhone, instala la app: <b>Compartir › Agregar a inicio</b>.'; return; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
     _pUsa = true;
     if (Notification.permission === 'denied') { n.innerHTML = _AVISO_AJUSTES; return; }
     const reg = (await Promise.race([navigator.serviceWorker.ready, new Promise(z => setTimeout(z, 4000))])) || (await navigator.serviceWorker.register('sw.js'));   // 28-nov · en iPhone «ready» a veces no responde
     _psub = await reg.pushManager.getSubscription();
     const v = _psub ? await rpc('micuenta_push_ver', { p_llave: _llave, p_endpoint: _psub.endpoint }) : null;
-    const m = v ? v.modo : (_pMod === 'no' || LS.g('mc_push_no') === '1' ? 'no' : '');
+    const m = v ? v.modo : (_pMod === 'no' || LS.g('mc_push_no') === '1' ? 'no' : (_pMod || 'solo_llegada'));
     b.dataset.push = '1'; b.innerHTML = _pModos(m);
-    const q = $('#push-q'); if (q) q.style.display = m ? 'none' : 'block';
+    const q = $('#push-q'); if (q) q.style.display = (!v && m !== 'no') ? 'block' : 'none';   // aún no activó el celular: la invitación lo activa con un toque
   } catch(er) { _pushLog('cargar', er); const b = $('#push-b'); if (b && !b.innerHTML) b.innerHTML = _pModos(''); }
 }
 function _pushLog(paso, er){ try { rpc('micuenta_push_error', { p_llave: _llave, p_paso: paso, p_msg: String(er && (er.name ? er.name + ': ' + er.message : er) || ''), p_ua: navigator.userAgent + (_standalone ? ' [instalada]' : '') }).catch(() => {}); } catch(_) {} }   // 28-nov · si falla, la base guarda por qué
 // 29-nov · si el iPhone ya guardó «No permitir», nunca vuelve a preguntar (y dice «default» aunque esté bloqueado): hay que activarlo en Ajustes
-const _AVISO_AJUSTES = 'Tu iPhone tiene los avisos de Tulula apagados. Ábrelos así: <b>Ajustes › Notificaciones › Tulula › Permitir notificaciones</b>, vuelve aquí y elige otra vez. Si Tulula no aparece en Ajustes, borra el ícono de Tulula de tu inicio y agrégalo de nuevo desde Safari (Compartir › Agregar a inicio).';
+const _AVISO_AJUSTES = 'Avisos apagados en tu iPhone. Actívalos en <b>Ajustes › Notificaciones › Tulula</b> y vuelve a elegir. Si Tulula no aparece ahí, borra el ícono y agrégalo de nuevo desde Safari.';
 async function pushElegir(r){
   const m = r.dataset.v;
   // PERMISO_IPHONE_29NOV · pedir el permiso PRIMERO y sin esperas: iOS solo muestra «Permitir» si la llamada sale directo del toque
@@ -431,7 +442,7 @@ async function pushElegir(r){
     const g1 = await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: 'pedido', p_activo: m !== 'no' });
     const g2 = await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: 'solo_llegada', p_activo: m === 'solo_llegada' });
     if (g1 !== 'ok' || g2 !== 'ok') { e.textContent = 'No se guardó. Intenta otra vez.'; return listo(false); }
-    _pMod = m;
+    _pMod = m; LS.s('mc_ped_cada', m === 'cada_paso' ? '1' : '0');
     if (!_pUsa) return listo(true);
     if (m === 'no') {
       if (_psub) { await rpc('micuenta_push_quitar', { p_llave: _llave, p_endpoint: _psub.endpoint }); await _psub.unsubscribe(); _psub = null; }
@@ -452,12 +463,12 @@ async function pushElegir(r){
 const ENT = { domicilio: 'Delivery a mi casa u oficina', shalom: 'Agencia Shalom', olva: 'Agencia Olva', recojo: 'Recojo en el almacén (Santa Anita)' };
 const T_ARR = ['XS', 'S', 'M', 'L', 'XL', 'XXL'], T_ABA = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '26', '28', '30', '32', '34'];
 let _dt = null;
-function datosCaja(){ return '<div class="card" id="dt" style="display:none"><h2>Para tus próximos pedidos</h2><p class="nota">Con esto tu asesora no te vuelve a preguntar nada.</p><div id="dt-v"></div></div>'; }
+function datosCaja(){ return '<div class="card" id="dt" style="display:none"><h2>Para tus próximos pedidos</h2><div id="dt-v"></div></div>'; }
 async function datosCargar(){ if (!_llave) return; try { _dt = await rpc('micuenta_datos_leer', { p_llave: _llave }); if (!_dt) return; datosPintar(); $('#dt').style.display = 'block'; } catch(_) {} }
 const _dfila = (k, v) => '<div class="sw"><span>' + k + '</span><b>' + esc(v || '—') + '</b></div>';
 function datosPintar(){
   const d = _dt, D = d.direcciones || [];
-  $('#dt-v').innerHTML = _dfila('Nombre', d.nombre) + _dfila('Celular', d.celular) + _dfila('Talla de arriba', d.talla_arriba) + _dfila('Talla de abajo', d.talla_abajo) + _dfila('Prefiero recibir', ENT[d.entrega])
+  $('#dt-v').innerHTML = _dfila('Nombre', d.nombre) + _dfila('Celular', d.celular) + _dfila('Talla de arriba', d.talla_arriba) + _dfila('Talla de abajo', d.talla_abajo)
     + '<p class="nota" style="margin-top:12px"><b>Mis direcciones</b></p>' + (D.length ? D.map((x, i) => '<div class="sw" style="display:block"><b>' + esc(x.alias || 'Dirección ' + (i + 1)) + '</b><br><span class="nota">' + esc([x.direccion, x.distrito, x.provincia, x.region].filter(Boolean).join(', ')) + (x.referencia ? ' · Ref.: ' + esc(x.referencia) : '') + '</span></div>').join('') : '<p class="nota">Aún no tienes direcciones.</p>')
     + (VER ? '' : '<button class="btn sec" style="margin-top:8px" onclick="datosEditar()">Editar mis datos</button>');
 }
@@ -467,13 +478,13 @@ function datosEditar(){
   const d = _dt || {};
   velo('<h2>Mis datos</h2><label class="nota">Nombre</label><input id="de-n" value="' + esc(d.nombre || '') + '"><label class="nota">Celular</label><input id="de-c" type="tel" inputmode="tel" value="' + esc(d.celular || '') + '">'
     + '<label class="nota">Talla de arriba</label><select id="de-ta">' + _opt(T_ARR, d.talla_arriba) + '</select><label class="nota" style="display:block;margin-top:8px">Talla de abajo</label><select id="de-tb">' + _opt(T_ABA, d.talla_abajo) + '</select>'
-    + '<label class="nota" style="display:block;margin-top:8px">Prefiero recibir</label><select id="de-e"><option value="">—</option>' + Object.keys(ENT).map(k => '<option value="' + k + '"' + (d.entrega === k ? ' selected' : '') + '>' + ENT[k] + '</option>').join('') + '</select>'
+
     + '<p class="nota" style="margin-top:12px"><b>Mis direcciones</b></p><div id="de-d">' + (d.direcciones || []).map(_dirForm).join('') + '</div><button class="lnk" onclick="if (document.querySelectorAll(\'#de-d .dir\').length < 5) document.getElementById(\'de-d\').insertAdjacentHTML(\'beforeend\', _dirForm({}))">+ Agregar otra dirección</button>'
     + '<div class="err" id="de-er"></div><button class="btn" style="margin-top:10px" onclick="datosGuardar(this)">Guardar</button>');
 }
 async function datosGuardar(b){
   const dirs = Array.from(document.querySelectorAll('#de-d .dir')).map(e => { const o = {}; e.querySelectorAll('input').forEach(i => o[i.dataset.k] = i.value.trim()); return o; }).filter(o => o.direccion);
-  const D = { nombre: $('#de-n').value.trim(), celular: $('#de-c').value.trim(), talla_arriba: $('#de-ta').value, talla_abajo: $('#de-tb').value, entrega: $('#de-e').value, direcciones: dirs };
+  const D = { nombre: $('#de-n').value.trim(), celular: $('#de-c').value.trim(), talla_arriba: $('#de-ta').value, talla_abajo: $('#de-tb').value, entrega: (_dt && _dt.entrega) || '', direcciones: dirs };
   b.disabled = true; $('#de-er').textContent = '';
   try { const r = await rpc('micuenta_datos_guardar', { p_llave: _llave, p_datos: D });
     if (r === 'celular') { $('#de-er').textContent = 'Revisa tu celular: 9 dígitos y empieza con 9.'; b.disabled = false; return; }
@@ -501,7 +512,7 @@ async function cbPintar(){
     return;
   }
   if (_cb.paso === 2) {
-    b.innerHTML = '<h2>¿Por cuál la cambias?</h2><p class="nota">2 de 2 · Solo te mostramos lo que hay en stock.</p><p class="nota">Cargando…</p>';
+    b.innerHTML = '<h2>¿Por cuál la cambias?</h2><p class="nota">Solo prendas en stock.</p><p class="nota">Cargando…</p>';
     let L = []; try { L = await catalogo(); } catch(_) {}
     const p = _prodDe(_cb.it.prenda, L), yo = _norm(_cb.it.prenda);
     const vs = p ? (p.variants || []).filter(v => v.available && (_norm(p.title) + ' ' + _norm(v.title.replace(' / ', ' '))) !== yo) : [];
@@ -512,7 +523,7 @@ async function cbPintar(){
       + '<button class="lnk" style="margin-top:10px" onclick="_cb.paso = 1; cbPintar()">‹ Volver</button>';
     _cb.L = L; _cb.p = p; return;
   }
-  const t = _cb.tipo, g = '<p class="nota">🚚 Si es tu primer cambio, el envío es <b>gratis</b>. Si no, tu asesora te confirma el costo de envío.</p>';
+  const t = _cb.tipo, g = '<p class="nota">🚚 Tu primer cambio tiene envío <b>gratis</b>.</p>';
   b.innerHTML = '<h2>Revisa tu cambio</h2><div class="sw" style="display:block"><span class="nota">Devuelves</span><br><b>' + esc(_cb.it.prenda) + '</b></div><div class="sw" style="display:block"><span class="nota">Recibes</span><br><b>' + esc(_cb.dest.t) + '</b></div>'
     + (t === 'diferencia' ? '<p class="nota">💬 Esta prenda tiene otro precio (' + sol(_cb.dest.precio) + '). Una asesora te confirma la diferencia antes de enviarla.</p>' : '<p class="nota">✅ Mismo precio: no pagas diferencia.</p>') + g
     + '<input id="cb-d" maxlength="200" placeholder="¿Algo más? (opcional)"><div class="err" id="cb-e"></div><button class="btn" onclick="cbEnviar(this)">Solicitar cambio</button><button class="lnk" style="margin-top:10px" onclick="_cb.paso = 2; cbPintar()">‹ Elegir otra</button>';
@@ -549,14 +560,14 @@ function beneficios(){ velo('<h2>Beneficios Tulula</h2>' + tablaNiveles()); }
 function tablaNiveles(){   // 26-nov (Pablo) · comparativo por nivel en tabla; textos y montos salen del ERP (Configuración › Segmentos): una sola fuente
   const r = _pf || { vip: 600, svip: 1200, beneficios: {} }, B = r.beneficios || {};
   // NIVELES_28NOV (Pablo 28-nov) · mismos textos que el ERP (Configuración › Segmentos); esto es solo el respaldo si la base no responde
-  const DEF = { 'NUEVA': 'Envío gratis desde S/ 100 en tu primer pedido; 300 puntos de regalo al activar tu cuenta',
+  const DEF = { 'NUEVA': 'Envío gratis desde S/ 100 en tu primer pedido; 500 puntos de regalo al activar tu cuenta',
     'CLIENTA': 'Envío gratis desde S/ 200; 20% en un pedido en tu mes de cumpleaños; Semana Aniversario 10%; Visita al showroom',
     'VIP': 'Envío gratis desde S/ 150; Semana Aniversario 15%; Lanzamientos y Black Friday 24 h antes; más todo lo de Clienta',
     'SUPER VIP': 'Envío gratis desde S/ 100; Semana Aniversario 20%; Lanzamientos y Black Friday 48 h antes; Regala tu 20% de aniversario a una amiga; 2 días de puntos dobles al año (tú los eliges); Cita prioritaria en el almacén o por videollamada; más todo lo de VIP' };
   const lista = (k, n) => { if ((n || 0) > 4) return []; let out = [];
     String(B[k] || DEF[k] || '').split(/\s*;\s*/).filter(Boolean).forEach(x => { const m = /m[aá]s todo lo de\s+(.+)/i.exec(x);
       if (m) out = out.concat(lista(m[1].trim().replace(/\.$/, '').toUpperCase(), (n || 0) + 1)); else out.push(x); }); return out; };
-  const NIV = [['NUEVA', 'Nueva'], ['CLIENTA', 'Clienta'], ['VIP', 'VIP'], ['SUPER VIP', 'Super VIP']];
+  const NIV = [['NUEVA', 'Nueva'], ['CLIENTA', 'Cliente'], ['VIP', 'VIP'], ['SUPER VIP', 'Super VIP']];
   const FIL = [
     ['Cómo llegas', k => ({ 'NUEVA': 'Te registras', 'CLIENTA': 'Tu 1.ª compra', 'VIP': sol(r.vip) + ' en 12 meses', 'SUPER VIP': sol(r.svip) + ' en 12 meses' })[k]],
     ['Puntos por cada S/ 10', k => ({ 'NUEVA': '10', 'CLIENTA': '10', 'VIP': '15', 'SUPER VIP': '20' })[k]],   // 28-nov (Pablo) · Clienta ×1 · VIP ×1,5 · Super VIP ×2
@@ -571,14 +582,14 @@ function tablaNiveles(){   // 26-nov (Pablo) · comparativo por nivel en tabla; 
   const yo = /super/i.test(r.nivel || '') ? 'SUPER VIP' : /vip/i.test(r.nivel || '') ? 'VIP' : (Number(r.pedidos || 1) > 0 ? 'CLIENTA' : 'NUEVA');
   return ('<div style="overflow-x:auto"><table class="bt"><thead><tr><th></th>' + NIV.map(n => '<th' + (n[0] === yo ? ' class="yo"' : '') + '>' + n[1] + (n[0] === yo ? '<br>(tú)' : '') + '</th>').join('') + '</tr></thead><tbody>'
     + FIL.map(f => '<tr><td>' + f[0] + '</td>' + NIV.map(n => '<td' + (n[0] === yo ? ' class="yo"' : '') + '>' + esc(f[1](n[0]) || '—') + '</td>').join('') + '</tr>').join('')
-    + '</tbody></table></div><p class="nota" style="margin-top:8px">300 puntos = S/ 10 · 3 000 puntos = S/ 100 o una prenda de hasta S/ 100. Envío gratis solo en prendas a precio de lista (no con descuentos ni en Live).</p>');
+    + '</tbody></table></div><p class="nota" style="margin-top:8px">300 puntos = S/ 10</p>');
 }
 function cumpleAbrir(){
   const M = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'], y = new Date().getFullYear();
   const op = (a, b, f) => { let o = ''; for (let i = a; (a < b ? i <= b : i >= b); i += (a < b ? 1 : -1)) o += '<option value="' + i + '">' + (f ? f(i) : i) + '</option>'; return o; };
-  velo('<h2>Tu fecha de cumpleaños</h2><p class="nota">En tu mes de cumpleaños te regalamos 20% de descuento en un pedido completo.</p>'
+  velo('<h2>Tu fecha de cumpleaños</h2><p class="nota">20% de descuento en un pedido completo de tu mes de cumpleaños.</p>'
     + '<div style="display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px;margin-top:10px"><select id="cd-d"><option value="">Día</option>' + op(1, 31) + '</select><select id="cd-m"><option value="">Mes</option>' + op(1, 12, i => M[i - 1]) + '</select><select id="cd-a"><option value="">Año</option>' + op(y - 15, 1940) + '</select></div>'
-    + '<p class="nota" style="margin-top:10px">⚠️ Ojo: tu fecha <b>no se podrá cambiar</b> después. Revisa que esté correcta.</p><div class="err" id="cd-e"></div><button class="btn" id="cd-b" onclick="cumpleGuardar()">Guardar mi cumpleaños</button>');
+    + '<p class="nota" style="margin-top:10px">⚠️ Tu fecha <b>no se podrá cambiar</b>.</p><div class="err" id="cd-e"></div><button class="btn" id="cd-b" onclick="cumpleGuardar()">Guardar mi cumpleaños</button>');
 }
 async function cumpleGuardar(){
   const d = $('#cd-d').value, m = $('#cd-m').value, a = $('#cd-a').value;
@@ -592,21 +603,21 @@ async function cumpleGuardar(){
   } catch(_) { $('#cd-e').textContent = 'No pudimos conectarnos.'; $('#cd-b').disabled = false; }
 }
 // 29-nov (Pablo) · NOTIF_UNICA_29NOV · como Sephora: UNA tarjeta «Gestionar notificaciones» con dos secciones (antes el pedido salía dos veces)
-function avisosCaja(){ return '<div class="card" id="avisos" style="display:none"><h2>🔔 Gestionar notificaciones</h2><h3 class="sub">Notificaciones del pedido</h3><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div><h3 class="sub" style="margin-top:14px">Lanzamientos y rebajas</h3><div id="av-l"></div></div>'; }
+function avisosCaja(){ return '<div class="card" id="avisos" style="display:none"><h2>🔔 Gestionar notificaciones</h2><h3 class="sub">Notificaciones del pedido</h3><p class="nota" id="push-n"></p><div id="push-b"></div><div class="err" id="push-e"></div><div id="av-l" style="margin-top:10px"></div></div>'; }
 async function avisosCargar(llave){
   _llave = llave;
   try { const r = await rpc('micuenta_pref_leer', { p_llave: llave }); if (r && r.sin_correo) { const c = $('#cor-q'); if (c) { c.style.display = 'block'; vibrar(); } return; } if (!r) return;
-    _pMod = r.prefs.pedido === false ? 'no' : r.prefs.solo_llegada ? 'solo_llegada' : (r.elegido ? 'cada_paso' : '');
+    _pMod = r.prefs.pedido === false ? 'no' : (r.prefs.solo_llegada || LS.g('mc_ped_cada') !== '1') ? 'solo_llegada' : 'cada_paso';   // 29-nov (Pablo) · por defecto «solo cuando llegue»
     const pb = $('#push-b'); if (pb && !pb.dataset.push) pb.innerHTML = _pModos(_pMod);
     r.prefs.novedades = NOVE.every(k => r.prefs[k]);
-    $('#av-l').innerHTML = AVISOS.map(([k, t]) => '<label class="sw"><span>' + esc(t) + '</span><input type="checkbox" data-k="' + k + '"' + (r.prefs[k] ? ' checked' : '') + ' onchange="avisoCambiar(this)"></label>').join('');
+    $('#av-l').innerHTML = AVISOS.map(([k, t]) => '<label class="sw"><span style="font-size:14px;font-weight:600">' + esc(t) + '</span><input type="checkbox" data-k="' + k + '"' + (r.prefs[k] ? ' checked' : '') + ' onchange="avisoCambiar(this)"></label>').join('');
     $('#avisos').style.display = 'block';
     // arriba de Mis pedidos, una sola pregunta (si todavía no aceptó y no dijo «ahora no» hace menos de 30 días)
     const q = $('#av-q'); let no = 0; try { no = Number(LS.g('mc_nove_no') || 0); } catch(_) {}
     if (q && !r.prefs.novedades && Date.now() - no > 30 * 864e5) { q.style.display = 'block'; }
   } catch(_) {}
 }
-function noveSi(b){ const el = document.querySelector('#av-l input[data-k="novedades"]'); b.disabled = true; if (el) { el.checked = true; avisoCambiar(el).then(() => { $('#av-q').innerHTML = '<p class="nota" style="margin:0">¡Listo! Ganaste 300 puntos (S/ 10).</p>'; }); } }
+function noveSi(b){ const el = document.querySelector('#av-l input[data-k="novedades"]'); b.disabled = true; if (el) { el.checked = true; avisoCambiar(el).then(() => { $('#av-q').innerHTML = '<p class="nota" style="margin:0">¡Listo! Ganaste 500 puntos.</p>'; }); } }
 function noveNo(){ try { LS.s('mc_nove_no', String(Date.now())); } catch(_) {} $('#av-q').style.display = 'none'; }
 async function avisosTodos(){
   const b = $('#av-todo'); if (b) b.disabled = true;
@@ -620,7 +631,7 @@ async function correoAgregar(b){
     if (r === 'correo_invalido') { er.textContent = 'Revisa tu correo, parece incompleto.'; b.disabled = false; return; }
     if (r !== 'ok' && r !== 'ya_tiene') { er.textContent = 'No se pudo guardar. Intenta en un momento.'; b.disabled = false; return; }
     if (acepta) for (const t of NOVE) await rpc('micuenta_pref_guardar', { p_llave: _llave, p_tipo: t, p_activo: true });
-    $('#cor-q').innerHTML = '<p class="nota" style="margin:0">' + (acepta ? '¡Listo! Ganaste 300 puntos (S/ 10). Te escribiremos a ' : '¡Listo! Te avisaremos de tu pedido a ') + esc(em) + '.</p>';
+    $('#cor-q').innerHTML = '<p class="nota" style="margin:0">' + (acepta ? '¡Listo! Ganaste 500 puntos. Te escribiremos a ' : '¡Listo! Te avisaremos de tu pedido a ') + esc(em) + '.</p>';
     avisosCargar(_llave); perfilCargar(_llave);
   } catch(_) { er.textContent = 'No se pudo guardar. Intenta en un momento.'; b.disabled = false; }
 }
@@ -635,7 +646,25 @@ async function avisoCambiar(el){
 // 25-nov · Fase 2 «Vitrina»: prendas de tulula.com.pe con stock real; todo enlace sale marcado utm_source=micuenta
 const TIENDA = 'https://tulula.com.pe', WA = '51978102203';
 const UTM = c => 'utm_source=micuenta&utm_medium=app&utm_campaign=' + c;
-function vitrinaCaja(){ return '<div class="card" id="vt-c" style="display:none"><h2>Combina con tu compra</h2><div class="fila" id="vt-c-l"></div></div><div class="card" id="vt-n" style="display:none"><h2>Lo nuevo de Tulula</h2><div class="fila" id="vt-n-l"></div><a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:12px" id="vt-todo" target="_blank" rel="noopener">Ver más</a></div><div class="card" id="vt-w" style="display:none"><h2>¿Te ayudamos a elegir?</h2><a class="btn wa" style="display:block;text-align:center;text-decoration:none" id="vt-as" target="_blank" rel="noopener">Chatear con una asesora</a><a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:10px" id="vt-sh" target="_blank" rel="noopener">Agendar cita virtual o presencial</a></div>'; }
+// 29-nov (Pablo) · AVISAME_TALLA_29NOV · mejora 3 (Sephora / H&M): «¿Se agotó tu talla?» → busca la prenda, toca la talla agotada y
+// te avisamos al celular cuando vuelva (la base revisa el stock del ERP cada hora). La asesora la ve en Oportunidades › Lista de espera.
+function esperaCaja(){ return VER ? '' : '<div class="card" id="es-c"><h2>🔔 ¿Se agotó tu talla?</h2><input id="es-q" placeholder="Busca la prenda, ej. blazer mirella" oninput="esBuscar()" style="width:100%;margin-top:6px"><div id="es-r"></div><div id="es-m"></div></div>'; }
+const _esOpt = (p, v, nom) => { const i = (p.options || []).findIndex(o => _norm(o.name || o).indexOf(nom) === 0); return i >= 0 ? v['option' + (i + 1)] : ''; };
+async function esBuscar(){
+  const q = _norm($('#es-q').value), r = $('#es-r'); if (q.length < 3) { r.innerHTML = ''; return; }
+  let L = []; try { L = await catalogo(); } catch(_) {}
+  const out = []; L.forEach(p => { if (_norm(p.title).indexOf(q) < 0) return; (p.variants || []).filter(v => !v.available).forEach(v => out.push({ p: p.title, c: _esOpt(p, v, 'COLOR'), t: _esOpt(p, v, 'TALLA') || v.title })); });
+  r.innerHTML = out.length ? '<div style="margin-top:8px">' + out.slice(0, 24).map(o => '<button class="chip" style="margin:4px 4px 0 0;border:0;cursor:pointer;font:inherit;font-size:13px;padding:8px 12px" onclick=\'esGuardar(this,' + JSON.stringify(o).replace(/'/g, '&#39;') + ')\'>' + esc(o.p + (o.c ? ' · ' + o.c : '') + ' · ' + o.t) + '</button>').join('') + '</div>' : '<p class="nota">Esa prenda tiene todas sus tallas disponibles.</p>';
+}
+async function esGuardar(b, o){
+  b.disabled = true;
+  try { const x = await rpc('micuenta_espera_guardar', { p_llave: _llave, p_producto: o.p, p_color: o.c, p_talla: o.t });
+    b.textContent = x === 'ok' || x === 'ya' ? '✓ Te avisaremos' : x === 'max' ? 'Máximo 10 avisos' : 'No se guardó'; esMias(); } catch(_) { b.disabled = false; }
+}
+async function esMias(){ if (VER || !_llave) return; try { const L = await rpc('micuenta_espera_mias', { p_llave: _llave }) || []; const m = $('#es-m'); if (!m) return;
+  m.innerHTML = L.length ? '<p class="nota" style="margin-top:10px">Te avisaremos cuando vuelva:</p>' + L.map(x => '<div class="sw"><span>' + esc(x.producto + (x.color ? ' · ' + x.color : '') + ' · ' + x.talla) + '</span><button class="lnk" onclick="esQuitar(' + Number(x.id) + ')">✕</button></div>').join('') : ''; } catch(_) {} }
+async function esQuitar(id){ try { await rpc('micuenta_espera_quitar', { p_llave: _llave, p_id: id }); } catch(_) {} esMias(); }
+function vitrinaCaja(){ return '<div class="card" id="vt-r" style="display:none"><h2>Vuelve a comprar</h2><div class="fila" id="vt-r-l"></div></div><div class="card" id="vt-c" style="display:none"><h2>Combina con tu compra</h2><div class="fila" id="vt-c-l"></div></div><div class="card" id="vt-n" style="display:none"><h2>Lo nuevo de Tulula</h2><div class="fila" id="vt-n-l"></div><a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:12px" id="vt-todo" target="_blank" rel="noopener">Ver más</a></div><div class="card" id="vt-w" style="display:none"><h2>¿Te ayudamos a elegir?</h2><a class="btn wa" style="display:block;text-align:center;text-decoration:none" id="vt-as" target="_blank" rel="noopener">Chatear con una asesora</a><a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:10px" id="vt-sh" target="_blank" rel="noopener">Agendar cita virtual o presencial</a></div>'; }
 const _norm = t => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function _prod(p, camp){
   const v = (p.variants || []).filter(x => x.available), img = p.images && p.images[0] && p.images[0].src;
@@ -650,8 +679,7 @@ async function vitrinaCargar(P){
     $('#vt-sh').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola 😊 Quiero agendar una cita para ver prendas (virtual o presencial).');
     $('#vt-todo').href = TIENDA + '/collections/nuevos-ingresos?' + UTM('nuevo');
     $('#vt-w').style.display = 'block';
-    const r = await fetch(TIENDA + '/products.json?limit=250'); if (!r.ok) return;
-    const L = ((await r.json()).products || []).filter(p => !/RESERVA|GIFT|TARJETA/i.test(p.title + ' ' + p.product_type));
+    const L = await catalogo(); _vtP = P; recompraPintar();   // 29-nov · un solo viaje al catálogo (el mismo que usa Cambios)
     const compradas = P.map(x => _norm(x.prendas)).join(' | ');
     const familias = Array.from(new Set(compradas.split(/[|·]/).map(t => t.trim().split(/\s+/)[1]).filter(w => w && w.length > 3)));
     const comb = L.filter(p => { const t = _norm(p.title); return familias.some(f => t.indexOf(f) >= 0) && compradas.indexOf(t) < 0; }).map(p => _prod(p, 'combina')).filter(Boolean).slice(0, 4);
@@ -660,6 +688,12 @@ async function vitrinaCargar(P){
     if (nuevos.length) { $('#vt-n-l').innerHTML = nuevos.join(''); $('#vt-n').style.display = 'block'; }
   } catch(_) {}
 }
+// 29-nov (Pablo) · RECOMPRA_29NOV · mejora 2 (Amazon «Comprar otra vez»): lo que ya compró, con colores y tallas en stock hoy
+let _vtP = [];
+function recompraPintar(){ try { if (!_cat) return; const box = $('#vt-r-l'); if (!box) return;
+  const ya = _vtP.concat(_HT || []).map(x => _norm(x.prendas)).join(' | ');
+  const R = _cat.filter(p => ya.indexOf(_norm(p.title)) >= 0 && (p.variants || []).some(v => v.available)).map(p => _prod(p, 'recompra')).filter(Boolean).slice(0, 6);
+  if (R.length) { box.innerHTML = R.join(''); $('#vt-r').style.display = 'block'; } } catch(_) {} }
 function salir(){ LS.s('mc_sesion', null); entrar(); }
 const tok = new URLSearchParams(location.search).get('p');   // VER (?ver=1) = Pablo o asesora mirando la cuenta desde el ERP
 if (tok) porEnlace(tok); else if (LS.g('mc_sesion')) misPedidos(); else if (LS.g('mc_disp')) dispEntrar(); else if (enlaces().length) porEnlace(enlaces()[0]); else entrar();
