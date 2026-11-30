@@ -147,12 +147,8 @@ const DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado
 function llegaTxt(f){ const h = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), d = new Date(f + 'T12:00:00'), dif = Math.round((d - new Date(h + 'T12:00:00')) / 864e5);
   return dif <= 0 ? 'Llega hoy' : dif === 1 ? 'Llega mañana' : 'Llega el ' + DIA[d.getDay()] + ' ' + d.getDate(); }
 async function llegaCargar(llave){ try { const r = await rpc('micuenta_llega', { p_llave: llave }); if (!r) return;
-  let G = []; try { G = (await rpc('micuenta_garantia_mias', { p_llave: llave })) || []; } catch(_) {}
-  // GARANTIA_LLEGADA_29NOV (Pablo, mejora 6) · como SHEIN «On-Time Delivery»: si llega a la agencia después de esta fecha, 300 puntos solos
-  Object.keys(r).forEach(n => { const v = r[n], f = (v && v.f) || v, g = (v && v.g) || G.indexOf(n) >= 0;
-    document.querySelectorAll('.llega[data-n="' + n + '"]').forEach(x => x.textContent = '🚚 ' + llegaTxt(f));
-    if (g) document.querySelectorAll('.mon[data-n="' + n + '"]').forEach(x => { if (!x.parentElement.querySelector('.garan')) x.insertAdjacentHTML('beforebegin', '<p class="nota garan">🛡️ Si llega después del ' + new Date(f + 'T12:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long' }) + ', te regalamos ' + GARANTIA_PTS + ' puntos (S/ ' + (GARANTIA_PTS / PTS_SOL) + ').</p>'); }); }); } catch(_) {} }
-const GARANTIA_PTS = 300;
+  // 29-nov 19:24 · Pablo retiró la garantía de 300 puntos («versión básica primero»): solo la fecha
+  Object.keys(r).forEach(n => { const v = r[n], f = (v && v.f) || v; document.querySelectorAll('.llega[data-n="' + n + '"]').forEach(x => x.textContent = '🚚 ' + llegaTxt(f)); }); } catch(_) {} }
 function verDet(b){ const d = b.closest('.ped').querySelector('.hdet'); d.classList.toggle('ver'); b.textContent = d.classList.contains('ver') ? 'Ocultar detalle' : 'Ver detalle'; }
 function montos(x){ return '<div><span>Prendas</span><span>' + sol(x.prendas_monto) + '</span></div>' + (Number(x.descuento) > 0 ? '<div><span>Descuento</span><span>− ' + sol(x.descuento) + '</span></div>' : '') + '<div><span>Envío</span><span>' + (Number(x.envio) > 0 ? sol(x.envio) : 'Gratis') + '</span></div><div class="tt"><span>Total pagado</span><span>' + sol(x.pagado) + '</span></div>' + (Number(x.debe) > 0.5 ? '<div><span><b>Te falta pagar</b></span><span><b>' + sol(x.debe) + '</b></span></div>' : '') + (x.nro ? '<button class="chip" style="margin-top:8px" onclick="compAbrir(\'' + esc(String(x.nro).replace(/[^\w-]/g, '')) + '\')">📄 Resumen de compra</button>' : ''); }
 // COMPROBANTE_29NOV (Pablo, mejora 7) · como Amazon/H&M: resumen de compra (la boleta SUNAT llega con el proyecto de facturación electrónica) de cada pedido para guardar en PDF o imprimir
