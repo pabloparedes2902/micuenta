@@ -150,7 +150,7 @@ async function llegaCargar(llave){ try { const r = await rpc('micuenta_llega', {
   // 29-nov 19:24 · Pablo retiró la garantía de 300 puntos («versión básica primero»): solo la fecha
   Object.keys(r).forEach(n => { const v = r[n], f = (v && v.f) || v; document.querySelectorAll('.llega[data-n="' + n + '"]').forEach(x => x.textContent = '🚚 ' + llegaTxt(f)); }); } catch(_) {} }
 function verDet(b){ const d = b.closest('.ped').querySelector('.hdet'); d.classList.toggle('ver'); b.textContent = d.classList.contains('ver') ? 'Ocultar detalle' : 'Ver detalle'; }
-function montos(x){ return '<div><span>Prendas</span><span>' + sol(x.prendas_monto) + '</span></div>' + (Number(x.descuento) > 0 ? '<div><span>Descuento</span><span>− ' + sol(x.descuento) + '</span></div>' : '') + '<div><span>Envío</span><span>' + (Number(x.envio) > 0 ? sol(x.envio) : 'Gratis') + '</span></div><div class="tt"><span>Total pagado</span><span>' + sol(x.pagado) + '</span></div>' + (Number(x.debe) > 0.5 ? '<div><span><b>Te falta pagar</b></span><span><b>' + sol(x.debe) + '</b></span></div>' : '') + (x.nro ? '<button class="chip" style="margin-top:8px" onclick="compAbrir(\'' + esc(String(x.nro).replace(/[^\w-]/g, '')) + '\')">📄 Resumen de compra</button>' : ''); }
+function montos(x){ return '<div><span>Prendas</span><span>' + sol(x.prendas_monto) + '</span></div>' + (Number(x.descuento) > 0 ? '<div><span>Descuento</span><span>− ' + sol(x.descuento) + '</span></div>' : '') + '<div><span>Envío</span><span>' + (Number(x.envio) > 0 ? sol(x.envio) : 'Gratis') + '</span></div><div class="tt"><span>Total pagado</span><span>' + sol(x.pagado) + '</span></div>' + (Number(x.debe) > 0.5 ? '<div><span><b>Te falta pagar</b></span><span><b>' + sol(x.debe) + '</b></span></div>' : '') + (x.nro ? '<button class="chip" style="margin-top:8px" onclick="compAbrir(\'' + esc(String(x.nro).replace(/[^\w-]/g, '')) + '\')">📄 Resumen de compra</button> <span class="cpe-slot" data-nro="' + esc(String(x.nro).replace(/[^\w-]/g, '')) + '"></span>' : '') + (x.nro && typeof setTimeout === 'function' ? (setTimeout(function () { if (typeof cpeSlots === 'function') cpeSlots(); }, 0), '') : ''); }
 // COMPROBANTE_29NOV (Pablo, mejora 7) · como Amazon/H&M: resumen de compra (la boleta SUNAT llega con el proyecto de facturación electrónica) de cada pedido para guardar en PDF o imprimir
 function compAbrir(n){ const x = (_HT || []).find(h => String(h.nro).replace(/[^\w-]/g, '') === String(n)); if (!x) return;
   const S2 = v => 'S/ ' + Number(v || 0).toFixed(2), f = x.fecha ? new Date(x.fecha).toLocaleDateString('es-PE', { timeZone: 'America/Lima', day: '2-digit', month: 'long', year: 'numeric' }) : '';
@@ -728,6 +728,42 @@ function salir(){ LS.s('mc_sesion', null); entrar(); }
 const tok = new URLSearchParams(location.search).get('p');   // VER (?ver=1) = Pablo o asesora mirando la cuenta desde el ERP
 if (tok) porEnlace(tok); else if (LS.g('mc_sesion')) misPedidos(); else if (LS.g('mc_disp')) dispEntrar(); else if (enlaces().length) porEnlace(enlaces()[0]); else entrar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* CPE_MICUENTA_30NOV (Pablo) · la clienta ve y descarga SU boleta/factura electrónica (solo comprobantes reales aceptados por SUNAT, no los de prueba) */
+window._cpeData = window._cpeData || {};
+async function cpeSlots() {
+  const L = [...document.querySelectorAll('.cpe-slot:not([data-ok])')]; if (!L.length || !_llave) return;
+  for (const el of L) { el.setAttribute('data-ok', '1'); const n = el.getAttribute('data-nro');
+    try { const j = window._cpeData[n] || await rpc('micuenta_cpe', { p_llave: _llave, p_nro: n });
+      if (j && j.xml) { j.modo = 'produccion'; window._cpeData[n] = j; el.innerHTML = '<button class="chip" style="margin-top:8px" onclick="cpeImprimir(\'' + esc(n) + '\')">🧾 ' + (j.tipo === 'factura' ? 'Factura ' : 'Boleta ') + esc(j.comp || '') + '</button>'; } } catch (_) {} }
+}
+function cpeImprimir(nro) {
+  const c = (window._cpeData || {})[nro]; if (!c || !c.xml) return;
+  const x = new DOMParser().parseFromString(c.xml, 'application/xml');
+  const T = (el, tag) => { const n = (el || x).getElementsByTagNameNS('*', tag)[0]; return n ? n.textContent : ''; };
+  const tipo = T(x, 'InvoiceTypeCode'), fac = tipo === '01', id = T(x, 'ID'), fecha = T(x, 'IssueDate'), hora = T(x, 'IssueTime');
+  const sup = x.getElementsByTagNameNS('*', 'AccountingSupplierParty')[0], cli = x.getElementsByTagNameNS('*', 'AccountingCustomerParty')[0];
+  const ruc = T(sup, 'ID'), cliId = cli.getElementsByTagNameNS('*', 'ID')[0], cliDoc = cliId ? cliId.textContent : '-', cliTipo = cliId ? cliId.getAttribute('schemeID') : '-';
+  const cliNom = T(cli, 'RegistrationName');
+  const tot = x.getElementsByTagNameNS('*', 'LegalMonetaryTotal')[0], igv = T(x.getElementsByTagNameNS('*', 'TaxTotal')[0], 'TaxAmount');
+  const base = T(tot, 'LineExtensionAmount'), total = T(tot, 'PayableAmount'), letras = T(x, 'Note'), hash = T(x, 'DigestValue');
+  const lin = [...x.getElementsByTagNameNS('*', 'InvoiceLine')].map(l => ({ d: T(l, 'Description'), q: T(l, 'InvoicedQuantity'), p: T(l.getElementsByTagNameNS('*', 'AlternativeConditionPrice')[0], 'PriceAmount') }));
+  const [serie, num] = id.split('-'), S = v => 'S/ ' + Number(v || 0).toFixed(2);
+  const qr = [ruc, tipo, serie, num, igv, total, fecha, cliTipo, cliDoc, hash].join('|') + '|';
+  const prueba = c.modo !== 'produccion';
+  const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (fac ? 'Factura' : 'Boleta') + ' ' + esc(id) + ' · Tulula</title>'
+    + '<style>body{font-family:Manrope,Arial,sans-serif;color:#1d1d1f;max-width:720px;margin:24px auto;padding:0 18px;font-size:13px}h1{font-size:18px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 4px;border-bottom:1px solid #e5e5e5;text-align:left}th{font-size:11px;color:#666;text-transform:uppercase}.r{text-align:right}.cab{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.caja{border:2px solid #173B61;border-radius:8px;padding:10px 14px;text-align:center;font-weight:600}.n{color:#666;font-size:12px}.pr{color:#c00;font-weight:600;text-align:center;border:2px dashed #c00;padding:6px;margin:10px 0}button{margin-top:16px;padding:10px 16px;border:0;border-radius:8px;background:#173B61;color:#fff;font-size:14px}@media print{button{display:none}}</style></head><body>'
+    + (prueba ? '<div class="pr">PRUEBA · SIN VALIDEZ TRIBUTARIA</div>' : '')
+    + '<div class="cab"><div><img src="https://tulula.com.pe/cdn/shop/files/logo-oscuro_649cf6f9-9636-42ac-9f18-05f5af1ff2de.png?width=300" alt="Tulula" style="height:34px"><p><b>YOU COLLECTION PERU S.A.C.</b><br><span class="n">Cal. Ricardo O\'Donovan 620, Urb. Los Ficus, Santa Anita, Lima</span></p></div>'
+    + '<div class="caja">RUC ' + esc(ruc) + '<br>' + (fac ? 'FACTURA' : 'BOLETA DE VENTA') + ' ELECTRÓNICA<br>' + esc(id) + '</div></div>'
+    + '<p><b>Fecha:</b> ' + esc(fecha) + ' ' + esc(hora) + '<br><b>' + (fac ? 'Razón social' : 'Cliente') + ':</b> ' + esc(cliNom) + '<br><b>' + (cliTipo === '6' ? 'RUC' : cliTipo === '1' ? 'DNI' : 'Documento') + ':</b> ' + esc(cliDoc) + '<br><b>Moneda:</b> Soles' + (fac ? '<br><b>Forma de pago:</b> Contado' : '') + '</p>'
+    + '<table><tr><th>Cant.</th><th>Descripción</th><th class="r">P. unit.</th><th class="r">Importe</th></tr>' + lin.map(l => '<tr><td>' + esc(l.q) + '</td><td>' + esc(l.d) + '</td><td class="r">' + S(l.p) + '</td><td class="r">' + S(+l.p * +l.q) + '</td></tr>').join('') + '</table>'
+    + '<table style="width:auto;margin-left:auto"><tr><td>Op. gravada</td><td class="r">' + S(base) + '</td></tr><tr><td>IGV 18%</td><td class="r">' + S(igv) + '</td></tr><tr><td><b>Total</b></td><td class="r"><b>' + S(total) + '</b></td></tr></table>'
+    + '<p><b>Son:</b> ' + esc(letras) + '</p><div class="cab"><div class="n">Representación impresa de la ' + (fac ? 'factura' : 'boleta de venta') + ' electrónica.<br>Consulta su validez en www.sunat.gob.pe<br>Código hash: ' + esc(hash) + '</div><div id="qr"></div></div>'
+    + '<button onclick="print()">Guardar en PDF o imprimir</button>'
+    + '<scr' + 'ipt src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/scr' + 'ipt><scr' + 'ipt>try{var q=qrcode(0,"M");q.addData(' + JSON.stringify(qr) + ');q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:3,margin:2});}catch(e){}<\/scr' + 'ipt></body></html>';
+  const w = window.open('', '_blank'); if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+}
 </script>
 </body>
 </html>
