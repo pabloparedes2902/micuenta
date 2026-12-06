@@ -115,6 +115,13 @@ function pasos(p){
     { t: destTxt, ts: e.SH_TRANSITO || e.SH_REPARTO || e.OL_TRANSITO },
     { t: 'Llegó a tu agencia ' + c + dz, ts: e.SH_DESTINO || e.OL_DESTINO },
     { t: 'Entregado', ts: e.SH_ENTREGADO || e.OL_ENTREGADO || e.ENTREGADO, ok: fin }
+  ] : p.courier === 'SALVA' ? [
+    // SALVA_4PASOS_5DIC (Pablo) · Salva lleva a la puerta: no hay «llegó a la agencia», por eso son 4 pasos.
+    // Salva «Recogido» = 2 · «En Ruta» = 3 · «Entregado» = 4 (lo marca el repartidor en su app; el ERP lo lee solo).
+    { t: paso1, ts: e.ENVIAR || reg },
+    { t: 'Entregado a Salva Courier', ts: e.SV_RECOGIDO || e['EN CAMINO'], ok: salio },
+    { t: 'En camino a tu dirección', ts: e.SV_EN_RUTA },
+    { t: 'Entregado', ts: e.SV_ENTREGADO || e.ENTREGADO, ok: fin }
   ] : [
     { t: paso1, ts: e.ENVIAR || reg },
     { t: p.courier === 'RECOJO' ? 'Listo para recoger' : 'En camino con ' + c, ts: e['EN CAMINO'], ok: salio },
