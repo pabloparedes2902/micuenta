@@ -215,8 +215,27 @@ function entrar(msg){
     app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Hola de nuevo</h2><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" onclick="dispEntrar(this)">Continuar como ' + esc(LS.g('mc_email')) + '</button><p></p><button class="lnk" onclick="dispOlvidar()">Usar otro correo</button></div>' + instalar;
     return iosAviso();
   }
-  app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><h2>Entra con tu correo</h2><p class="nota">El correo de tu compra. Te enviamos un código.</p><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="b1" onclick="pedir()">Enviarme el código</button></div>' + instalar;
-  iosAviso();
+  app.innerHTML = '<h1>Mi cuenta</h1><div class="card"><div id="g-btn" style="display:flex;justify-content:center;min-height:44px;margin-bottom:10px"></div><p class="nota" style="text-align:center;margin:0 0 10px">o con tu correo</p><h2>Entra con tu correo</h2><p class="nota">El correo de tu compra. Te enviamos un código.</p><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="b1" onclick="pedir()">Enviarme el código</button></div>' + instalar;
+  iosAviso(); gBoton();
+}
+/* GOOGLE_7DIC (Pablo) · «Continuar con Google»: el pase lo revisa la función micuenta-google (Supabase) y abre la misma sesión
+   que el código por correo. La clienta no queda como usuaria del ERP. */
+const G_CLIENTE = '312051002386-57gkd14n358moecspr2kcd7v4d3s45vj.apps.googleusercontent.com';
+function gBoton(){
+  const pinta = () => { const el = $('#g-btn'); if (!el || !window.google || !google.accounts) return;
+    google.accounts.id.initialize({ client_id: G_CLIENTE, callback: gEntrar, ux_mode: 'popup', itp_support: true });
+    google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'es', width: 280 }); };
+  if (window.google && google.accounts) return pinta();
+  if (document.getElementById('gsi-js')) return setTimeout(pinta, 800);
+  const sc = document.createElement('script'); sc.id = 'gsi-js'; sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = pinta; document.head.appendChild(sc);
+}
+async function gEntrar(resp){
+  const er = $('#er'); if (er) er.textContent = '';
+  try { const r = await fetch(SB + '/functions/v1/micuenta-google', { method: 'POST', headers: { apikey: AN, Authorization: 'Bearer ' + AN, 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp && resp.credential }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.sesion) { if (er) er.textContent = 'No pudimos entrar con Google. Usa tu correo.'; return; }
+    LS.s('mc_sesion', j.sesion); LS.s('mc_email', j.email); await _dispGuardar(j.sesion); misPedidos();
+  } catch(_) { if (er) er.textContent = 'No pudimos conectarnos. Intenta otra vez.'; }
 }
 async function pedir(){
   const em = $('#em').value.trim(); if (!em) return; $('#b1').disabled = true; $('#er').textContent = '';
