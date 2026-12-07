@@ -196,7 +196,7 @@ function iosAviso(){
   if (esPC()) { pcAviso(); return; }
   if (/Instagram|FBAN|FBAV|WhatsApp|Line\/|TikTok/i.test(ua)) { const d = $('#dentro'); if (d) { d.style.display = 'block'; $('#nav').textContent = ios ? 'Safari' : 'Chrome'; } return; }
   if (/android/i.test(ua)) setTimeout(() => { if (!evInst) { const c = $('#inst'); if (c) { c.style.display = 'block'; c.querySelector('button').outerHTML = '<p class="nota">Toca el menú <b>⋮</b> de Chrome y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p>'; } } }, 4000);
-  if (ios) { const c = $('#ios'); if (c) c.style.display = 'block'; if (!LS.g('mc_flecha')) { const f = $('#flecha'); if (f) { f.style.display = 'block'; LS.s('mc_flecha', '1'); setTimeout(() => f.remove(), 12000); } } }
+  if (ios) { const c = $('#ios'); if (c) { c.style.display = 'block'; if (/CriOS/i.test(ua)) { const o = c.querySelector('ol'); if (o) o.innerHTML = '<li>Toca <b>Compartir</b> arriba a la derecha (junto a la dirección)</li><li>Elige <b>Agregar a pantalla de inicio</b></li>'; } }   /* 7-dic (Pablo) · en iPhone también se instala desde Chrome */ if (!/CriOS/i.test(ua) && !LS.g('mc_flecha')) { const f = $('#flecha'); if (f) { f.style.display = 'block'; LS.s('mc_flecha', '1'); setTimeout(() => f.remove(), 12000); } } }
 }
 // 28-nov (Pablo) · RECORDAR_CELULAR_28NOV · como «Continuar con Google»: tras el primer código el celular queda reconocido 12 meses
 // (llave mc_disp, solo en este celular) y vuelve a entrar con un toque. El código solo se pide en un celular nuevo.
