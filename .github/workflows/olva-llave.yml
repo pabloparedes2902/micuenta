@@ -1,9 +1,11 @@
-# Tulula · renueva la llave de Olva Zona Clientes 2 veces al día (5:50 am y 1:50 pm Lima) con un navegador en la nube.
+# Tulula · renueva la llave de Olva Zona Clientes 3 veces al día (6:50, 11:50 y 16:50 Lima) con un navegador en la nube.
+# OLVA_3VECES_7DIC: la llave dura ~6 h; con 2 renovaciones (5:50 y 13:50) Olva quedaba ciego de 11:50 a 13:50 y de 19:50 a 22:00.
 name: Olva llave diaria
 on:
   schedule:
-    - cron: '50 10 * * *'
-    - cron: '50 18 * * *'
+    - cron: '50 11 * * *'
+    - cron: '50 16 * * *'
+    - cron: '50 21 * * *'
   workflow_dispatch:
 jobs:
   renovar:
