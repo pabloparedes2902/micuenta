@@ -761,7 +761,30 @@ async function cpeSlots() {
   const L = [...document.querySelectorAll('.cpe-slot:not([data-ok])')]; if (!L.length || !_llave) return;
   for (const el of L) { el.setAttribute('data-ok', '1'); const n = el.getAttribute('data-nro');
     try { const j = window._cpeData[n] || await rpc('micuenta_cpe', { p_llave: _llave, p_nro: n });
-      if (j && j.xml) { j.modo = 'produccion'; window._cpeData[n] = j; el.innerHTML = '<button class="chip" style="margin-top:8px" onclick="cpeImprimir(\'' + esc(n) + '\')">🧾 ' + (j.tipo === 'factura' ? 'Factura ' : 'Boleta ') + esc(j.comp || '') + '</button>'; } } catch (_) {} }
+      if (j && j.xml) { j.modo = 'produccion'; window._cpeData[n] = j; el.innerHTML = '<button class="chip" style="margin-top:8px" onclick="cpeImprimir(\'' + esc(n) + '\')">🧾 ' + (j.tipo === 'factura' ? 'Factura ' : 'Boleta ') + esc(j.comp || '') + '</button>' + cpeExtra(n, j); } } catch (_) {} }
+}
+/* SUNAT_PASO5_10DIC (Pablo) · «¿Necesitas boleta con DNI o factura?»: la clienta lo pide aquí y el equipo lo rehace en el ERP; aviso cuando está lista */
+function cpeExtra(n, j) {
+  let h = '';
+  if (j.reemplaza) h += '<div style="font-size:12px;opacity:.75;margin-top:4px">Reemplaza a ' + esc(j.reemplaza) + ' (anulada con nota de crédito)</div>';
+  if (j.solicitud) return h + '<div style="font-size:12px;margin-top:6px">📩 Recibimos tu pedido de comprobante (' + esc(j.solicitud) + '). Te avisaremos aquí cuando esté lista.</div>';
+  return h + '<div id="cpe-pide-' + esc(n) + '" style="margin-top:6px"><a href="#" style="font-size:12px" onclick="cpePideAbrir(\'' + esc(n) + '\');return false">¿Necesitas boleta con DNI o factura?</a></div>';
+}
+function cpePideAbrir(n) {
+  const z = document.getElementById('cpe-pide-' + n); if (!z) return;
+  z.innerHTML = '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="cpe-doc-' + esc(n) + '" inputmode="numeric" maxlength="11" placeholder="DNI (8) o RUC (11)" style="flex:1;min-width:150px;padding:8px;border-radius:8px;border:1px solid #ccc;font:inherit">'
+    + '<button class="chip" onclick="cpePideEnviar(\'' + esc(n) + '\')">Enviar</button><a href="#" onclick="cpeSlotsRehacer(\'' + esc(n) + '\');return false" title="Cerrar">✕</a></div><div id="cpe-msg-' + esc(n) + '" style="font-size:12px;margin-top:4px"></div>';
+}
+function cpeSlotsRehacer(n) { const j = (window._cpeData || {})[n]; const z = document.getElementById('cpe-pide-' + n); if (j && z) z.outerHTML = cpeExtra(n, j); }
+async function cpePideEnviar(n) {
+  const i = document.getElementById('cpe-doc-' + n), m = document.getElementById('cpe-msg-' + n); if (!i) return;
+  const v = String(i.value || '').replace(/\D/g, '');
+  if (v.length !== 8 && v.length !== 11) { m.textContent = 'El DNI tiene 8 números y el RUC 11'; return; }
+  m.textContent = 'Enviando…';
+  let r = null; try { r = await rpc('micuenta_cpe_solicitar', { p_llave: _llave, p_nro: n, p_doc: v }); } catch (_) {}
+  if (!r || !r.ok) { m.textContent = (r && r.msg) || 'No se pudo enviar. Intenta de nuevo.'; return; }
+  const j = (window._cpeData || {})[n]; if (j) j.solicitud = v.slice(0, 2) + '•'.repeat(v.length - 4) + v.slice(-2);
+  const z = document.getElementById('cpe-pide-' + n); if (z) z.innerHTML = '<div style="font-size:12px">📩 ' + esc(r.msg) + '</div>';
 }
 function cpeImprimir(nro) {
   const c = (window._cpeData || {})[nro]; if (!c || !c.xml) return;
